@@ -10,6 +10,7 @@ Additional information is available, and questions may be asked, in our forum, a
 
 The IBM Edge is based upon the open source Horizon project:
 * [https://github.com/open-horizon](https://github.com/open-horizon)
+
 There are therefore several references to Horizon, and the "hzn" Linux shell command in this document.
 
 
@@ -18,4 +19,4 @@ There are therefore several references to Horizon, and the "hzn" Linux shell com
 
 
 
-# (The full version of the dev guide still needs to be migrated here from the current Google doc and updated for the current code).
+# PLEASE NOTE:  The full version of the dev guide still needs to (1) updated for the current code, and (2) migrated here from the current Google doc.
