@@ -330,7 +330,7 @@ USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_AUTH_TOKEN" pattern i
 As done in previous sections, you may wish to login to one or more of your Edge Nodes to verify that agreements are being finalized, and that the appropriate containers are being run.
 ## What To Do When Things Go Wrong
 A list of known issues is maintained, here:
-* [http://to.be.specified/leonardotk/will/own](http://to.be.specified/leonardotk/will/own)
+* [https://github.com/open-horizon/examples/wiki/Known-Issues-With-IBM-Edge-and-IoT-Core-Components](https://github.com/open-horizon/examples/wiki/Known-Issues-With-IBM-Edge-and-IoT-Core-Components)
 You may wish to explore the "hzn" command, a powerful tool for debugging this system:
 * Online help is available within hzn:
 ```
