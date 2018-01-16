@@ -357,6 +357,6 @@ The IBM Edge code relies heavily on REST APIs and as a consequence, the popular 
 [verbose] GET https://...ibmcloud.com/api/v0002/edge/orgs/.../patterns
 [verbose] HTTP code: 403
 ```
-You are encouraged to join the discussion on the Horizon forum at the link below where you may find answers to frequently asked questions, and ask questions of your won:
-*     [http://discourse.bluehorizon.network/](http://discourse.bluehorizon.network/)
+You are encouraged to join the discussion on the Horizon forum at the link below where you may find answers to frequently asked questions, and ask questions of your own:
+* [http://discourse.bluehorizon.network/](http://discourse.bluehorizon.network/)
 
