@@ -21,8 +21,8 @@ Note that the IBM Edge is based upon the open source Horizon project ([https://g
 ```
 wget -qO - http://pkg.bluehorizon.network/bluehorizon.network-public.key | apt-key add -
 cat <<EOF > /etc/apt/sources.list.d/bluehorizon.list
-deb [arch=amd64] http://pkg.bluehorizon.network/linux/ubuntu xenial-updates main
-deb-src [arch=amd64] http://pkg.bluehorizon.network/linux/ubuntu xenial-updates main
+deb [arch=$(dpkg --print-architecture)] http://pkg.bluehorizon.network/linux/ubuntu xenial-updates main
+deb-src [arch=$(dpkg --print-architecture)] http://pkg.bluehorizon.network/linux/ubuntu xenial-updates main
 EOF
 ```
 * Add the docker apt repo to ensure you are using a recent docker version:
