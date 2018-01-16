@@ -316,6 +316,7 @@ wiotp_agent_setup --org $WIOTP_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WI
 * At this point you should be able to verify that your Workload is sending to the Watson IoT Platform in one of two ways:
 * * Return to the Watson IoT Platform web pages (in Devices, select your Gateway instance, and scroll down to view events), or
 * * Use the mosquitto_sub command previously shown in this guide
+
 ## Updating Your Workload Code
 In order to update your Workload code, you simply edit, build, and test your code, docker push the container image to docker hub, edit the definition json files to reflect the new container tags, and then publish.  After that, everything is automatic.  The AgBots will detect the code change and tell all the agents on all Edge Nodes registered to that Gateway type and Pattern to update their code.  The agents on the Edge Nodes will pull the container images, verify their signatures, install, configure and run them.
 Once the files are ready, just two simple steps are required for the developer, on their development machine:
@@ -328,9 +329,11 @@ USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_AUTH_TOKEN" workload 
 USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_AUTH_TOKEN" pattern insertworkload -o $WIOTP_ORG_ID -k ./*-private.key -f my_pattern_insert_definition.json $WIOTP_GW_TYPE
 ```
 As done in previous sections, you may wish to login to one or more of your Edge Nodes to verify that agreements are being finalized, and that the appropriate containers are being run.
+
 ## What To Do When Things Go Wrong
 A list of known issues is maintained, here:
 * [https://github.com/open-horizon/examples/wiki/Known-Issues-With-IBM-Edge-and-IoT-Core-Components](https://github.com/open-horizon/examples/wiki/Known-Issues-With-IBM-Edge-and-IoT-Core-Components)
+
 You may wish to explore the "hzn" command, a powerful tool for debugging this system:
 * Online help is available within hzn:
 ```
