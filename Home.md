@@ -1,4 +1,5 @@
-# Welcome to the open-horizon examples wiki
+Welcome to the open-horizon examples wiki. 
+
 This wiki is a central resource for getting started with IBM's Edge solution.  You'll find more information at the links below about edge compute, registration, and service development. 
 
 ## Getting Started
