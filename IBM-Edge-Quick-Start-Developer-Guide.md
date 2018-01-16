@@ -5,18 +5,18 @@ Note that the IBM Edge is based upon the open source Horizon project ([https://g
 * Visit the IBM Watson IoT Platform pages and create an IBM cloud account and sign in
 * Provision an Internet of Things instance (Organization), save its 6-character name
 * Under Setup in the left menu:
-* * Make sure the "Experimental Features" switch os turned on
+  * Make sure the "Experimental Features" switch os turned on
 * Under Devices in the left menu:
-* * Create a new "Gateway" device type, with "Edge Capabilities" turned on
-* * Create a new instance (id) of this Gateway type, be sure to save its token
+  * Create a new "Gateway" device type, with "Edge Capabilities" turned on
+  * Create a new instance (id) of this Gateway type, be sure to save its token
 * Under Apps in the left menu:
-* * Create an "API Key" with "Standard Application" access, save its token
+  * Create an "API Key" with "Standard Application" access, save its token
 * When finished, you should have the following information recorded:
-* * An IBM cloud account name and password
-* * Organization ID (6 characters, URL prefix and also always at top right)
-* * A Gateway Type name
-* * A Gateway instance ID, and its associated token
-* * An API Key name, and its associated token
+  * An IBM cloud account name and password
+  * Organization ID (6 characters, URL prefix and also always at top right)
+  * A Gateway Type name
+  * A Gateway instance ID, and its associated token
+  * An API Key name, and its associated token
 ## Prepare Your Edge Node
 * Open a Linux shell on your Edge Node (e.g., on the console, or over ssh)
 * Add the bluehorizon apt repo to /etc/apt/sources.list.d:
@@ -198,15 +198,15 @@ wiotp_agent_setup --org $WIOTP_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WI
 ```
 * As done in the previous registration section, verify that agreements are finalized.
 * Note that you should see two agreements finalized:
-* * One for the core-iot Workload, and
-* * One for your Workload that you just added to the Pattern.
+  * One for the core-iot Workload, and
+  * One for your Workload that you just added to the Pattern.
 * Also verify that all of the expected docker containers are running.
 * Note that you should see six containers running if you published the example code:
-* * Four containers for the core-iot Workload, and
-* * Two containers for the example Workload that sends data from the CPU Microservice to the Watson IoT Platform
+  * Four containers for the core-iot Workload, and
+  * Two containers for the example Workload that sends data from the CPU Microservice to the Watson IoT Platform
 * At this point you should be able to verify that your Workload is sending to the Watson IoT Platform in one of two ways:
-* * Return to the Watson IoT Platform web pages (in Devices, select your Gateway instance, and scroll down to view events), or
-* * Use the mosquitto_sub command previously shown in this guide
+  * Return to the Watson IoT Platform web pages (in Devices, select your Gateway instance, and scroll down to view events), or
+  * Use the mosquitto_sub command previously shown in this guide
 
 ## Updating Your Workload Code
 In order to update your Workload code, you simply edit, build, and test your code, docker push the container image to docker hub, edit the definition json files to reflect the new container tags, and then publish.  After that, everything is automatic.  The AgBots will detect the code change and tell all the agents on all Edge Nodes registered to that Gateway type and Pattern to update their code.  The agents on the Edge Nodes will pull the container images, verify their signatures, install, configure and run them.
