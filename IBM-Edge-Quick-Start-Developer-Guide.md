@@ -1,6 +1,20 @@
 # IBM Edge Quick Start Developer Guide
-This shows the end-to-end steps (with very little explanation) of how to deploy some example user-developed code in the IBM Edge environment, and use its store-and-forward mqtt broker. If you run into difficulties with any of these steps, please consult the [IBM Edge Developer Guide](http://google.com), or ask for help in the IBM Edge forum at [https://discourse.bluehorizon.network/](https://discourse.bluehorizon.network/) .
-Note that the IBM Edge is based upon the open source Horizon project ([https://github.com/open-horizon](https://github.com/open-horizon)) which explains the references to Horizon, and the "hzn" Linux shell command that you will find in few places below.
+
+This Developer Guide provides a concise description of the process for developing. testing and deploying user-developed code in the IBM Edge environment by walking through the deployment of some example code.
+
+Please note that a more technically detailed "Developer Guide" is available here:
+* [https://github.com/open-horizon/examples/wiki/IBM-Edge-Developer-Guide](https://github.com/open-horizon/examples/wiki/IBM-Edge-Developer-Guide)
+
+Additional information is available, and questions may be asked, in our forum, at:
+* [https://discourse.bluehorizon.network/](https://discourse.bluehorizon.network/)
+
+The IBM Edge is based upon the open source Horizon project:
+* [https://github.com/open-horizon](https://github.com/open-horizon)
+
+There are therefore several references to Horizon, and the "hzn" Linux shell command in this document.
+
+Let's get started...
+
 ## Setup Your Organization in the Watson IoT Platform
 * Visit the IBM Watson IoT Platform pages and create an IBM cloud account and sign in
 * Provision an Internet of Things instance (Organization), save its 6-character name
@@ -101,7 +115,7 @@ hzn agreement list -r | jq .  # see agreement_terminated_time, terminated_descri
 ```
 ## Develop and Publish Your Code
 Begin by building and testing your code in one or more docker containers.  When you are ready, push them to docker hub, or a private docker registry, and publish them to the IBM Exchange.  Note that in order to publish your containers you will need to cryptographically sign them as shown below.
-In IBM Edge terminology, your code is a "Workload" that will run on Edge Nodes.  Your Workload may also use and require one or more "Microservices" (perhaps developed by IBM, or coded by you or third parties).  Microservices typically run with elevated privileges so they can access hardware or operating system resources.  For more information, see the [IBM Edge Developer Guide](http://google.com),
+In IBM Edge terminology, your code is a "Workload" that will run on Edge Nodes.  Your Workload may also use and require one or more "Microservices" (perhaps developed by IBM, or coded by you or third parties).  Microservices typically run with elevated privileges so they can access hardware or operating system resources.  For more information, see the [https://github.com/open-horizon/examples/wiki/IBM-Edge-Developer-Guide](https://github.com/open-horizon/examples/wiki/IBM-Edge-Developer-Guide),
 Note that simple example code (<100 lines) for a Microservice that monitors CPU load percentage and makes it available to Workloads through a REST API, and simple example code for a Workload that consumes that Microservice and publishes its data to the Watson IoT Platform is available here:
 [https://github.com/open-horizon/examples](https://github.com/open-horizon/examples)
 * Build and test your code using docker containers (using any language, any set of libraries, any Linux distro, inside your docker containers).  If you want to use the "example" repo above, and:
