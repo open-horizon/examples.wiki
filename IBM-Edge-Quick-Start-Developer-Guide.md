@@ -17,6 +17,7 @@ Let's get started...
 
 ## Setup Your Organization in the Watson IoT Platform
 * Visit the IBM Watson IoT Platform pages and create an IBM cloud account and sign in
+  * [https://console.bluemix.net/](https://console.bluemix.net/)
 * Provision an Internet of Things instance (Organization), save its 6-character name
 * Under Setup in the left menu:
   * Make sure the "Experimental Features" switch os turned on
