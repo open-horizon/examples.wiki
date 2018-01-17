@@ -50,7 +50,7 @@ wget -qO- https://download.docker.com/linux/ubuntu/gpg| apt-key add - && add-apt
 ```
 * Install the horizon packages (and optionally the mosquitto-clients package for testing):
 ```
-apt update && apt install horizon-wiotp mosquitto-clients
+apt update && apt install -y horizon-wiotp mosquitto-clients
 ```
 * NOTE: you will need to define the shell environment variables shown below (replacing the "my" strings with your own values) in any shells you use to run the commands in this doc.  It is recommended you save these commands in a file you can run in your shells.  Here is a file for bash shells, where you will use "." to run it (e.g., ". file"):
 ```
