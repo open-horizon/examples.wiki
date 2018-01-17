@@ -54,9 +54,11 @@ apt update && apt install -y horizon-wiotp mosquitto-clients
 ```
 * The remaining commands shown in this document expect you to have the following set of environment variables set in your Linux shell environment.  The syntax shown below is appropriate for bash shells, where you will use "." to set these values into your shell environment (e.g., ". file").  Begin by replacing the placeholder variable values below with values appropriate for your situation (e.g., look for values containing "my" or for comments on appropriate values below).  Then run this in any shells you use to run the commands in this document:
 ```
+# These first two are used for internal testing only -- please leave them empty
 export WIOTP_TEST_ENV=''
 export WIOTP_TEST_ENV2=''
 
+# These values contain the credentials you created earlier in the Watson IoT Platform web GUI
 export WIOTP_ORG_ID=myorg
 export WIOTP_GW_TYPE=mygwtype
 export WIOTP_GW_ID=mygwinstance
@@ -64,16 +66,21 @@ export WIOTP_GW_TOKEN='mygwinstancetoken'
 export WIOTP_API_KEY='a-myapikeyrandomchars'
 export WIOTP_API_TOKEN='myapikeytoken'
 
-export WIOTP_PEM_FILE=~/messaging.pem
-
+# These variables must be set appropriately for your specific Edge Node
 export WIOTP_EDGE_MQTT_IP=myLANipaddress
-export DOCKER_HUB_ID=myrepo
 export ARCH1=x86 # or armhf for Raspberry Pi, or arm64 for TX2
-export ARCH2=$(dpkg --print-architecture)
 
+# Specify the docker registry prefix for "docker pull" commands
+# If you are using Docker Hub, this is simply your Docker Hub user name
+export DOCKER_HUB_ID=mydockerhubuser
+
+# Freely edit the variables below for software version management as you change the example code
 export CPU2WIOTP_VERSION=5.5.5
 export CPU_VERSION=5.5.5
 
+# There is no need for you to edit any of the variables below
+export ARCH2=$(dpkg --print-architecture)
+export WIOTP_PEM_FILE=~/messaging.pem
 copts='-sS -w %{http_code}'
 contentJson='Content-Type:application/json'
 export HZN_DEVICE_ID="g@${WIOTP_GW_TYPE}@$WIOTP_GW_ID"
