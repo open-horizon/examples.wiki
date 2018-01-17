@@ -90,7 +90,7 @@ export HORIZON_EXCHANGE_URL_BASE="https://$WIOTP_ORG_ID$WIOTP_TEST_ENV.interneto
 Optionally you can use the mosquitto-clients package to verify your credentials by opening two Linux shells and subscribing to the IBM Watson IoT Platform MQTT message broker in one shell, and publishing a message to that broker in the other (which you should see in the subscribed shell).
 * In order to communicate with the Watson IoT Platform MQTT broker, you will need to download the security certificate chain from IBM:
 ```
-wget -O ~/messaging.pem https://raw.githubusercontent.com/ibm-watson-iot/iot-python/master/src/ibmiotf/messaging.pem
+wget -O $WIOTP_PEM_FILE https://raw.githubusercontent.com/ibm-watson-iot/iot-python/master/src/ibmiotf/messaging.pem
 ```
 Then in the first shell, subscribe:
 ```
