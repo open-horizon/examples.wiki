@@ -52,21 +52,28 @@ wget -qO- https://download.docker.com/linux/ubuntu/gpg| apt-key add - && add-apt
 ```
 apt update && apt install -y horizon-wiotp mosquitto-clients
 ```
-* NOTE: you will need to define the shell environment variables shown below (replacing the "my" strings with your own values) in any shells you use to run the commands in this doc.  It is recommended you save these commands in a file you can run in your shells.  Here is a file for bash shells, where you will use "." to run it (e.g., ". file"):
+* The remaining commands shown in this document expect you to have the following set of environment variables set in your Linux shell environment.  The syntax shown below is appropriate for bash shells, where you will use "." to set these values into your shell environment (e.g., ". file").  Begin by replacing the placeholder variable values below with values appropriate for your situation (e.g., look for values containing "my" or for comments on appropriate values below).  Then run this in any shells you use to run the commands in this document:
 ```
+export WIOTP_TEST_ENV=''
+export WIOTP_TEST_ENV2=''
+
 export WIOTP_ORG_ID=myorg
 export WIOTP_GW_TYPE=mygwtype
 export WIOTP_GW_ID=mygwinstance
 export WIOTP_GW_TOKEN='mygwinstancetoken'
 export WIOTP_API_KEY='a-myapikeyrandomchars'
 export WIOTP_API_TOKEN='myapikeytoken'
-export WIOTP_EDGE_MQTT_IP=<LAN-address-of-your-edge-node>
+
 export WIOTP_PEM_FILE=~/messaging.pem
-export DOCKER_HUB_ID=myrepo     # prefix for the docker pull image path
-export ARCH1=x86     # or arm64 for TX2
+
+export WIOTP_EDGE_MQTT_IP=myLANipaddress
+export DOCKER_HUB_ID=myrepo
+export ARCH1=x86 # or armhf for Raspberry Pi, or arm64 for TX2
 export ARCH2=$(dpkg --print-architecture)
-export CPU_VERSION=5.5.5
+
 export CPU2WIOTP_VERSION=5.5.5
+export CPU_VERSION=5.5.5
+
 copts='-sS -w %{http_code}'
 contentJson='Content-Type:application/json'
 export HZN_DEVICE_ID="g@${WIOTP_GW_TYPE}@$WIOTP_GW_ID"
