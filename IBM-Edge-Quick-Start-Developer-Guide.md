@@ -166,15 +166,15 @@ envsubst < ~/examples/edge/services/cpu_percent/horizon/cpu-template.json > ~/ms
 ```
 * Publish your Microservice (using your manually edited, or generated, definition file):
 ```
-USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_AUTH_TOKEN" microservice publish -o $WIOTP_ORG_ID -k ./*-private.key -f ~/ms_def.json
+USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" microservice publish -o $WIOTP_ORG_ID -k ./*-private.key -f ~/ms_def.json
 ```
 * Verify that your Microservice was published:
 ```
-USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_AUTH_TOKEN" microservice list -o $WIOTP_ORG_ID | jq .
+USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" microservice list -o $WIOTP_ORG_ID | jq .
 ```
 * Verify the signature of your Microservice:
 ```
-USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_AUTH_TOKEN" microservice verify -o $WIOTP_ORG_ID -k ./*-private.key internetofthings.ibmcloud.com-microservices-cpu_${CPU_VERSION}_${ARCH2}
+USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" microservice verify -o $WIOTP_ORG_ID -k ./*-private.key internetofthings.ibmcloud.com-microservices-cpu_${CPU_VERSION}_${ARCH2}
 ```
 ### Workload (Required)
 * Create a json Workload definition file.  If you pulled the example code, the command below will generate an appropriate file from your environment variables:
@@ -183,15 +183,15 @@ envsubst < ~/examples/edge/wiotp/cpu2wiotp/horizon/cpu2wiotp-template.json > ~/w
 ```
 * Publish your Workload (using your manually edited, or generated, definition file):
 ```
-USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_AUTH_TOKEN" workload publish -o $WIOTP_ORG_ID -k ./*-private.key -f ~/wl_def.json
+USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload publish -o $WIOTP_ORG_ID -k ./*-private.key -f ~/wl_def.json
 ```
 * Verify that your Workload was published:
 ```
-USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_AUTH_TOKEN" workload list -o $WIOTP_ORG_ID | jq .
+USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload list -o $WIOTP_ORG_ID | jq .
 ```
 Verify the signature of your Workload:
 ```
-USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_AUTH_TOKEN" workload verify -o $WIOTP_ORG_ID -k ./*-private.key internetofthings.ibmcloud.com-workloads-cpu2wiotp_${CPU2WIOTP_VERSION}_${ARCH2}
+USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload verify -o $WIOTP_ORG_ID -k ./*-private.key internetofthings.ibmcloud.com-workloads-cpu2wiotp_${CPU2WIOTP_VERSION}_${ARCH2}
 ```
 ## Set up the Deployment Pattern for Your Code
 The IBM Edge deploys Patterns of code onto devices of the same Gateway type.  Here you will update the already existing deployment Pattern for your Gateway Type so that it includes the workload you just built.  That is, you will "insert" your Workload into the Pattern for your Gateway type.
