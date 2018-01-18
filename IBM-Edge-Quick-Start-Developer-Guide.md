@@ -174,7 +174,7 @@ USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" microservice l
 ```
 * Verify the signature of your Microservice:
 ```
-USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" microservice verify -o $WIOTP_ORG_ID -k ./*-private.key internetofthings.ibmcloud.com-microservices-cpu_${CPU_VERSION}_${ARCH2}
+USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" microservice verify -o $WIOTP_ORG_ID -k ./*-public.pem internetofthings.ibmcloud.com-microservices-cpu_${CPU_VERSION}_${ARCH2}
 ```
 ### Workload (Required)
 * Create a json Workload definition file.  If you pulled the example code, the command below will generate an appropriate file from your environment variables:
@@ -191,7 +191,7 @@ USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload list 
 ```
 Verify the signature of your Workload:
 ```
-USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload verify -o $WIOTP_ORG_ID -k ./*-private.key internetofthings.ibmcloud.com-workloads-cpu2wiotp_${CPU2WIOTP_VERSION}_${ARCH2}
+USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload verify -o $WIOTP_ORG_ID -k ./*-public.pem internetofthings.ibmcloud.com-workloads-cpu2wiotp_${CPU2WIOTP_VERSION}_${ARCH2}
 ```
 ## Set up the Deployment Pattern for Your Code
 The IBM Edge deploys Patterns of code onto devices of the same Gateway type.  Here you will update the already existing deployment Pattern for your Gateway Type so that it includes the workload you just built.  That is, you will "insert" your Workload into the Pattern for your Gateway type.
@@ -201,11 +201,11 @@ envsubst < ~/examples/edge/wiotp/cpu2wiotp/horizon/pattern/insert-cpu2wiotp-temp
 ```
 * Add your Workload into the Pattern for your Gateway type:
 ```
-USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_AUTH_TOKEN" pattern insertworkload -o $WIOTP_ORG_ID -k ./*-private.key -f ~/pi_def.json $WIOTP_GW_TYPE
+USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" pattern insertworkload -o $WIOTP_ORG_ID -k ./*-private.key -f ~/pi_def.json $WIOTP_GW_TYPE
 ```
 * Verify that your Workload was inserted into the Pattern for your Gateway type:
 ```
-USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_AUTH_TOKEN" pattern list -o $WIOTP_ORG_ID $WIOTP_GW_TYPE | jq .
+USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" pattern list -o $WIOTP_ORG_ID $WIOTP_GW_TYPE | jq .
 ```
 ## Re-register Your Node With The Updated Pattern
 Now that your Workload is part of the deployment Pattern for your Gateway type, you need to unregister your Edge Node, then register it again with this same deployment pattern.  This is to protect the security of the Edge Nodes.  Any new Edge Nodes of the Gateway type would only have to register once, but since your first Edge Node was registered with the Pattern before this Workload was added, it must be re-registered to this new Pattern that just happens to have the same name.  Also, at registration time is when Workload configuration variables are given values.
@@ -243,11 +243,11 @@ In order to update your Workload code, you simply edit, build, and test your cod
 Once the files are ready, just two simple steps are required for the developer, on their development machine:
 * Sign and publish the updated Workload container:
 ```
-USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_AUTH_TOKEN" workload publish -o $WIOTP_ORG_ID -k ./*-private.key -f ~/wl_def.json
+USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload publish -o $WIOTP_ORG_ID -k ./*-private.key -f ~/wl_def.json
 ```
 * Insert the updated Workload container into the Pattern for this Gateway type:
 ```
-USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_AUTH_TOKEN" pattern insertworkload -o $WIOTP_ORG_ID -k ./*-private.key -f ~/pi_def.json $WIOTP_GW_TYPE
+USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" pattern insertworkload -o $WIOTP_ORG_ID -k ./*-private.key -f ~/pi_def.json $WIOTP_GW_TYPE
 ```
 As done in previous sections, you may wish to login to one or more of your Edge Nodes to verify that agreements are being finalized, and that the appropriate containers are being run.
 
