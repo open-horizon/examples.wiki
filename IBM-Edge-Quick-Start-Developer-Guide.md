@@ -105,7 +105,7 @@ mosquitto_pub -h $WIOTP_ORG_ID.messaging$WIOTP_TEST_ENV.internetofthings.ibmclou
 Now register your node onto the IBM Edge and verify that it is connected properly before proceeding to develop and publish your code.
 * Register the node and start the local Watson IoT Platform agent:
 ```
-wiotp_agent_setup --org $WIOTP_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken $WIOTP_GW_TOKEN --testEnv ${WIOTP_TEST_ENV#.} --cloudDisableCertCheck true -cn $WIOTP_EDGE_MQTT_IP
+wiotp_agent_setup --org $WIOTP_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken "$WIOTP_GW_TOKEN" --testEnv ${WIOTP_TEST_ENV#.} --cloudDisableCertCheck true -cn $WIOTP_EDGE_MQTT_IP
 ```
 * Confirm that registration was successful:
 ```
@@ -224,7 +224,7 @@ hzn unregister -f
 ```
 * Re-register your Edge Node with the updated pattern and your edited input file:
 ```
-wiotp_agent_setup --org $WIOTP_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken $WIOTP_GW_TOKEN --testEnv ${WIOTP_TEST_ENV#.} --region uk --cloudDisableCertCheck true -cn $WIOTP_EDGE_MQTT_IP
+wiotp_agent_setup --org $WIOTP_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken "$WIOTP_GW_TOKEN" --testEnv ${WIOTP_TEST_ENV#.} --region uk --cloudDisableCertCheck true -cn $WIOTP_EDGE_MQTT_IP
 ```
 * As done in the previous registration section, verify that agreements are finalized.
 * Note that you should see two agreements finalized:
