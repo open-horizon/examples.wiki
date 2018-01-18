@@ -75,8 +75,8 @@ export ARCH1=x86 # or armhf for Raspberry Pi, or arm64 for TX2
 export DOCKER_HUB_ID=mydockerhubuser
 
 # Freely edit the variables below for software version management as you change the example code
-export CPU2WIOTP_VERSION=5.5.5
-export CPU_VERSION=5.5.5
+export CPU_VERSION=1.2.2
+export CPU2WIOTP_VERSION=1.1.8
 
 # There is no need for you to edit any of the variables below
 export ARCH2=$(dpkg --print-architecture)
