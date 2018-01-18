@@ -138,16 +138,17 @@ Note that simple example code (<100 lines) for a Microservice that monitors CPU 
 cd ~
 git clone https://github.com/open-horizon/examples.git
 cd ~/examples/edge/services/cpu_percent
-make          # build and run the CPU microservice
-make check    # optionally verify that the microservice is working
+make          # build the CPU microservice
+make          # (optionally) run the CPU microservice
+make check    # (optionally) verify that the (running) microservice is working
 cd ~/examples/edge/wiotp/cpu2wiotp
 make          # build and run the example workload
 ```
-* Build, tag and push the example images to docker hub, using the version numbers in the environment.  E.g.:
+* Login, then build, tag and push the example images to your account on docker hub, using the version numbers in the environment.  E.g.:
 ```
+docker login --username=$DOCKER_HUB_ID
 docker tag example_ms_${ARCH1}_cpu:$CPU_VERSION $DOCKER_HUB_ID/example_ms_${ARCH1}_cpu:$CPU_VERSION
 docker tag example_wl_${ARCH1}_cpu2wiotp:$CPU2WIOTP_VERSION $DOCKER_HUB_ID/example_wl_${ARCH1}_cpu2wiotp:$CPU2WIOTP_VERSION
-docker login --username=$DOCKER_HUB_ID
 docker push $DOCKER_HUB_ID/example_ms_${ARCH1}_cpu:$CPU_VERSION
 docker push $DOCKER_HUB_ID/example_wl_${ARCH1}_cpu2wiotp:$CPU2WIOTP_VERSION
 
