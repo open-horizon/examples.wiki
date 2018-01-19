@@ -19,4 +19,4 @@ There are therefore several references to Horizon, and the "hzn" Linux shell com
 
 
 
-# PLEASE NOTE:  The full version of the dev guide still needs to (1) updated for the current code, and (2) migrated here from the current Google doc.
+# PLEASE NOTE:  The full version of the dev guide still needs to be (1) updated for the current code, and (2) migrated here from the current Google doc.  You can expect it to arrive here by January 23, 2018.
