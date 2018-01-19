@@ -20,8 +20,9 @@ Let's get started...
   * [https://console.bluemix.net/](https://console.bluemix.net/)
 * Provision an Internet of Things instance (Organization), save its 6-character name
   * **Note that for now you must select the "US South" region when you provision**
-* Under Setup in the left menu:
+* Under Settings in the left menu:
   * Make sure the "Experimental Features" switch os turned on
+  * Also, scroll to the far bottom right, and tap the small gear icon, then turn on the "Edge Preview Mode" switch as well.
 * Under Devices in the left menu:
   * Create a new "Gateway" device type, with "Edge Capabilities" turned on
   * Create a new instance (id) of this Gateway type, be sure to save its token
@@ -53,6 +54,7 @@ wget -qO- https://download.docker.com/linux/ubuntu/gpg| apt-key add - && add-apt
 ```
 apt update && apt install -y horizon-wiotp mosquitto-clients
 ```
+* Make sure the horizon package version shown at the bottom of the above step is "2.13.14" or later
 * The remaining commands shown in this document expect you to have the following set of environment variables set in your Linux shell environment.  The syntax shown below is appropriate for bash shells, where you will use "." to set these values into your shell environment (e.g., ". file").  Begin by replacing the placeholder variable values below with values appropriate for your situation (e.g., look for values containing "my" or for comments on appropriate values below).  Then run this in any shells you use to run the commands in this document:
 ```
 # These first two are used for internal testing only -- please leave them empty
