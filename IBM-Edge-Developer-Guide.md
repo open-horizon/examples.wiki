@@ -47,4 +47,8 @@ Figure 1 below illustrates the steps to deploy software onto Edge Nodes using IB
 [[/images/IBM_Edge_Steps.png|IBM Edge Steps]]
 Figure 1: Steps for Edge Software Management in IBM Edge with Watson IoT Platform 
 
+
+[[/images/Provisioning_WIoTP.png|IBM Edge Steps]]
+Figure 2: Provisioning a Service Instance in the Watson IoT Platform
+
 And more to come soon....
