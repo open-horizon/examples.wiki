@@ -35,8 +35,9 @@ Let's get started...
   * A Gateway instance ID, and its associated token
   * An API Key name, and its associated token
 ## Prepare Your Edge Node
+* Install a recent Debian Linux variant on your Edge Node (e.g., ubuntu 16.04, which is used for the instructions below)
 * Open a Linux shell on your Edge Node (e.g., on the console, or over ssh)
-* Add the bluehorizon apt repo to /etc/apt/sources.list.d:
+* Configure the *apt* manager by adding the bluehorizon repo to /etc/apt/sources.list.d:
 ```
 wget -qO - http://pkg.bluehorizon.network/bluehorizon.network-public.key | apt-key add -
 aptrepo=updates
@@ -46,7 +47,7 @@ deb [arch=$(dpkg --print-architecture)] http://pkg.bluehorizon.network/linux/ubu
 deb-src [arch=$(dpkg --print-architecture)] http://pkg.bluehorizon.network/linux/ubuntu xenial-$aptrepo main
 EOF
 ```
-* Add the docker apt repo to ensure you are using a recent docker version:
+* Also add the docker apt repo to ensure you are using a sufficiently recent docker version:
 ```
 wget -qO- https://download.docker.com/linux/ubuntu/gpg| apt-key add - && add-apt-repository "deb [arch=$(dpkg --print-architecture)] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"
 ```
