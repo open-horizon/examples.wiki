@@ -71,7 +71,7 @@ export WIOTP_API_KEY='a-myapikeyrandomchars'
 export WIOTP_API_TOKEN='myapikeytoken'
 
 # These variables must be set appropriately for your specific Edge Node
-export WIOTP_EDGE_MQTT_IP=myLANipaddress
+export WIOTP_EDGE_MQTT_IP=myLANipaddress # Typically 192.168.x.x, or 10.x.x.x, not a routable IP address
 export ARCH1=x86 # or armhf for Raspberry Pi, or arm64 for TX2
 
 # Specify the docker registry prefix for "docker pull" commands
