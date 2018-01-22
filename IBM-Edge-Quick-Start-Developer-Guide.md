@@ -21,7 +21,7 @@ Let's get started...
 * Provision an Internet of Things instance (Organization), save its 6-character name
   * **Note that for now you must select the "US South" region when you provision**
 * Under Settings in the left menu:
-  * Make sure the "Experimental Features" switch os turned on
+  * Make sure the "Experimental Features" switch is turned on
   * Also, scroll to the far bottom right, and tap the small gear icon, then turn on the "Edge Preview Mode" switch as well.
 * Under Devices in the left menu:
   * Create a new "Gateway" device type, with "Edge Capabilities" turned on
