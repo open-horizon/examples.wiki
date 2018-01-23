@@ -143,10 +143,10 @@ cd ~
 git clone https://github.com/open-horizon/examples.git
 cd ~/examples/edge/services/cpu_percent
 make          # build the CPU microservice
-make          # (optionally) run the CPU microservice
+make run      # (optionally) run the CPU microservice
 make check    # (optionally) verify that the (running) microservice is working
 cd ~/examples/edge/wiotp/cpu2wiotp
-make          # build and run the example workload
+make          # build the example workload
 ```
 * Login, then build, tag and push the example images to your account on docker hub, using the version numbers in the environment.  E.g.:
 ```
