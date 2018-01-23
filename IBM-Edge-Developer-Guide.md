@@ -47,8 +47,36 @@ Figure 1 below illustrates the steps to deploy software onto Edge Nodes using IB
 [[/images/IBM_Edge_Steps.png|IBM Edge Steps]]
 Figure 1: Steps for Edge Software Management in IBM Edge with Watson IoT Platform 
 
+The remainder of this document will cover each of the above steps in more detail with a focus on conveying an understanding of how things work beneath the covers, and how to validate progress and diagnose the system state at each step. 
 
-[[/images/Provisioning_WIoTP.png|IBM Edge Steps]]
+Let’s look at these steps in detail now…
+
+## Step 1: Configuring Your Organization in Watson IoT Platform 
+
+In this section you will:
+
+* Obtain an IBM Cloud account
+* Provision an Organization in Watson IoT Platform,
+* Define a Gateway Type as a logical representation of one of the varieties of Edge Node you want to manage with IBM Edge
+* Define a Gateway ID, which is a logical representation of one instance of a particular Gateway Type -- i.e., a logical representation for one physical Edge Node
+* Optionally you may wish to consider defining a Schema for any data you may be sending from your edge machines to Watson IoT Platform (this will enable a wide variety of IBM Watson, IBM Cloud and third party tools to be easily plugged in to your data stream -- this is described later, in Step 5).
+
+Begin by registering for an IBM Cloud account by following the instructions, here:
+	[https://www.ibm.com/cloud/get-started](https://www.ibm.com/cloud/get-started)
+Next, use your IBM Cloud credentials to create a Watson IoT Platform service instance for your organization, here:
+	[https://console.bluemix.net/dashboard/apps/](https://console.bluemix.net/dashboard/apps/)
+Select your deployment region, organization, etc. and tap the “Create Resource” button, then select “Internet of Things” from the panel on the left of the page that is presented:
 Figure 2: Provisioning a Service Instance in the Watson IoT Platform
+Then select “Lite” or “IBM” under the “Internet of Things Platform” heading in the panel that appears on the right.  On the Internet of Things Platform page, select region, organization, pricing plan, etc. then tap the “Create” button at the bottom right of the page.  The “Manage” page for your Internet of Things service instance will appear.  Click the “Launch” button and the dashboard page for your service will appear.  The prefix of the URI for your dashboard page contains the 6-character Organization ID that was created for this service instance.  Whenever you are logged in and visiting your organization’s dashboard you will also see your Organization ID at the top right of the page below your account name.  You can also see it on the Settings page.
+
+[[/images/OrgID.png|Org ID]]
+Figure 2: Finding your Organization ID.
+ 
+
+
+
+
+[[/images/Provisioning_WIoTP.png|Provisioning WIoTP]]
+Figure 3: Provisioning a Service Instance in the Watson IoT Platform
 
 And more to come soon....
