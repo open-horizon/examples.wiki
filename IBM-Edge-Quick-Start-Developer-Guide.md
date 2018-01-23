@@ -182,8 +182,8 @@ To sign your containers you will need a signing key, and some small JSON files t
 ```
 hzn key create 'Your Company Name' 'you@yourcompany.com' -l 2048 --import
 hzn key list
-export PRIVATE_KEY_FILE=$HOME/keys/xxx-private.key   # set to the key that was created
-export PUBLIC_KEY_FILE=$HOME/keys/xxx-public.pem   # set to the key that was created
+export PRIVATE_KEY_FILE=$HOME/xxx-private.key   # set to the key that was created
+export PUBLIC_KEY_FILE=$HOME/xxx-public.pem   # set to the key that was created
 ```
 * The above step will create two files in the current directory with names ending in "-private.key" and "-public.pem".  The private key file will be used in the sign-and-publish steps below, and the public key file may be used to verify your containers after signing them.
 
