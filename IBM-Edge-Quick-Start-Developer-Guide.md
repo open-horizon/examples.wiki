@@ -53,7 +53,7 @@ wget -qO- https://download.docker.com/linux/ubuntu/gpg| apt-key add - && add-apt
 ```
 * Install the horizon packages (and optionally the mosquitto-clients package for testing):
 ```
-apt update && apt install -y horizon-wiotp mosquitto-clients
+apt update && apt install -y horizon-wiotp mosquitto-clients curl
 ```
 * Make sure the horizon package version shown at the bottom of the above step is "2.13.14" or later
 * The remaining commands shown in this document expect you to have the following set of environment variables set in your Linux shell environment.  Begin by putting this content into a file, then replace the placeholder variable values below with values appropriate for your situation (e.g., look for values containing "my" or for comments on appropriate values below).  Then source this file (e.g., "source myfile"):
