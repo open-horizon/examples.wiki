@@ -272,7 +272,7 @@ grep 'Error verifying deployment signature' /var/log/syslog
 * At this point you should be able to verify that your Workload is sending to the Watson IoT Platform in one of two ways:
   * Return to the Watson IoT Platform web pages (in Devices, select your Gateway instance, and scroll down to view events), or
   * Use the mosquitto_sub command previously shown in this guide
-* If you are using the example cpu2wiotp workload, you should see small JSON MQTT messages sent to your gateway object in the WIoTP cloud like: `{"cpu":1.49}`
+* **If you are using the example cpu2wiotp workload, you should see small JSON MQTT messages sent to your gateway object in the WIoTP cloud like: `{"cpu":1.49}`**
 * If you don't see MQTT messages coming from your edge node, look at the cpu2wiotp log messages for errors:
 ```
 grep '_cpu2wiotp\[' /var/log/syslog
