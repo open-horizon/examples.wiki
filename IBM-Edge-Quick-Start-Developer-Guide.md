@@ -56,7 +56,7 @@ wget -qO- https://download.docker.com/linux/ubuntu/gpg| apt-key add - && add-apt
 apt update && apt install -y horizon-wiotp mosquitto-clients
 ```
 * Make sure the horizon package version shown at the bottom of the above step is "2.13.14" or later
-* The remaining commands shown in this document expect you to have the following set of environment variables set in your Linux shell environment.  The syntax shown below is appropriate for bash shells, where you will use "." to set these values into your shell environment (e.g., ". file").  Begin by replacing the placeholder variable values below with values appropriate for your situation (e.g., look for values containing "my" or for comments on appropriate values below).  Then run this in any shells you use to run the commands in this document:
+* The remaining commands shown in this document expect you to have the following set of environment variables set in your Linux shell environment.  Begin by putting this content into a file, then replace the placeholder variable values below with values appropriate for your situation (e.g., look for values containing "my" or for comments on appropriate values below).  Then source this file (e.g., "source myfile"):
 ```
 # These first two are used for internal testing only -- please leave them empty
 export WIOTP_TEST_ENV=''
@@ -72,7 +72,8 @@ export WIOTP_API_TOKEN='myapikeytoken'
 
 # These variables must be set appropriately for your specific Edge Node
 export WIOTP_EDGE_MQTT_IP=myLANipaddress # Typically 192.168.x.x, or 10.x.x.x, not a routable IP address
-export ARCH1=x86 # or armhf for Raspberry Pi, or arm64 for TX2
+export ARCH1=x86     # or arm for Raspberry Pi, or arm64 for TX2
+export ARCH2=amd64   # or arm for Raspberry Pi, or arm64 for TX2
 
 # Specify the docker registry prefix for "docker pull" commands
 # If you are using Docker Hub, this is simply your Docker Hub user name
@@ -83,12 +84,8 @@ export CPU_VERSION=1.2.2
 export CPU2WIOTP_VERSION=1.1.8
 
 # There is no need for you to edit any of the variables below
-export ARCH2=$(dpkg --print-architecture)
 export WIOTP_PEM_FILE=~/messaging.pem
-copts='-sS -w %{http_code}'
-contentJson='Content-Type:application/json'
 export HZN_DEVICE_ID="g@${WIOTP_GW_TYPE}@$WIOTP_GW_ID"
-export HORIZON_EXCHANGE_URL_BASE="https://$WIOTP_ORG_ID$WIOTP_TEST_ENV.internetofthings.ibmcloud.com/api/v0002/edgenode"
 ```
 ## Verify Your Gateway Credentials
 Optionally you can use the mosquitto-clients package to verify your credentials by opening two Linux shells and subscribing to the IBM Watson IoT Platform MQTT message broker in one shell, and publishing a message to that broker in the other (which you should see in the subscribed shell).
