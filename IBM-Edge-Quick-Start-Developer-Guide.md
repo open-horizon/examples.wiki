@@ -235,11 +235,11 @@ hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" pattern list -o $WIOTP_ORG_ID 
 ```
 
 ## Re-register Your Node With The Updated Pattern
-Now that your Workload is part of the deployment Pattern for your Gateway type, you need to unregister your Edge Node, then register it again with this same deployment pattern.  This is to protect the security of the Edge Nodes.  Any new Edge Nodes of the Gateway type would only have to register once, but since your first Edge Node was registered with the Pattern before this Workload was added, it must be re-registered to this new Pattern that just happens to have the same name.  Also, at registration time is when Workload configuration variables are given values.
+Now that your Workload is part of the deployment Pattern for your Gateway type, you need to unregister your Edge Node, then register it again with this same deployment pattern.  As part of the re-registration, you will give your new Workload the configuration variables if needs from the edge node owner (if any).
 
-* Create a Pattern input file for your Gateway Type.  This file is found at, "/etc/wiotp-edge/hznEdgeCoreIoTInput.json.template".  Begin by saving the original somewhere safe in case you need to redo this step.
+* Add to the existing a Pattern input file.  This file is found at, "/etc/wiotp-edge/hznEdgeCoreIoTInput.json.template".  Begin by saving the original somewhere safe in case you need to redo this step.
 ```
-cp /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template ./json.template.orig
+cp /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template.orig
 ```
 * If you pulled the example code, the command below will generate an appropriate Pattern input file from your environment variables:
 ```
@@ -253,6 +253,10 @@ hzn unregister -f
 ```
 wiotp_agent_setup --org $WIOTP_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken "$WIOTP_GW_TOKEN" -cn $WIOTP_EDGE_MQTT_IP --cloudDisableCertCheck true
 ```
+* Give your gateway access to send MQTT messages via the local IoT-Core edge-connector:
+```
+wiotp_gwrlac_grp_add_device $WIOTP_ORG_ID "$WIOTP_API_KEY" "$WIOTP_API_TOKEN" $WIOTP_GW_TYPE $WIOTP_GW_ID $WIOTP_GW_TYPE $WIOTP_GW_ID
+```
 * As done in the previous registration section, verify that agreements are finalized.
 * Note that you should see two agreements finalized:
   * One for the core-iot Workload, and
@@ -261,22 +265,32 @@ wiotp_agent_setup --org $WIOTP_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WI
 * Note that you should see six containers running if you published the example code:
   * Four containers for the core-iot Workload, and
   * Two containers for the example Workload that sends data from the CPU Microservice to the Watson IoT Platform
+* If an agreement doesn't appear for your workload, make sure it is not a problem with the Horizon agent verifying the signature of your workload definition. If it is, you probably didn't import you signing public key to the Horizon agent.
+```
+grep 'Error verifying deployment signature' /var/log/syslog
+```
 * At this point you should be able to verify that your Workload is sending to the Watson IoT Platform in one of two ways:
   * Return to the Watson IoT Platform web pages (in Devices, select your Gateway instance, and scroll down to view events), or
   * Use the mosquitto_sub command previously shown in this guide
+* If you are using the example cpu2wiotp workload, you should see small JSON MQTT messages sent to your gateway object in the WIoTP cloud like: `{"cpu":1.49}`
+* If you don't see MQTT messages coming from your edge node, look at the cpu2wiotp log messages for errors:
+```
+grep '_cpu2wiotp\[' /var/log/syslog
+```
 
 ## Updating Your Workload Code
 In order to update your Workload code, you simply edit, build, and test your code, docker push the container image to docker hub, edit the definition json files to reflect the new container tags, and then publish.  After that, everything is automatic.  The AgBots will detect the code change and tell all the agents on all Edge Nodes registered to that Gateway type and Pattern to update their code.  The agents on the Edge Nodes will pull the container images, verify their signatures, install, configure and run them.
 Once the files are ready, just two simple steps are required for the developer, on their development machine:
 * Sign and publish the updated Workload container:
 ```
-hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload publish -o $WIOTP_ORG_ID -k ./*-private.key -f ~/wl_def.json
+hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload publish -o $WIOTP_ORG_ID -k $PRIVATE_KEY_FILE -f ~/wl_def.json
 ```
 * Insert the updated Workload container into the Pattern for this Gateway type:
 ```
-hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" pattern insertworkload -o $WIOTP_ORG_ID -k ./*-private.key -f ~/pi_def.json $WIOTP_GW_TYPE
+hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" pattern insertworkload -o $WIOTP_ORG_ID -k $PRIVATE_KEY_FILE -f ~/pi_def.json $WIOTP_GW_TYPE
 ```
-As done in previous sections, you may wish to login to one or more of your Edge Nodes to verify that agreements are being finalized, and that the appropriate containers are being run.
+* The Horizon agbot (agreement bot) will see the updated pattern and and make a new agreement with your edge node to deploy the updated workload automatically. (No need to re-register.) Only the agreement for your workload will be renegotiated, the IoT-Core workload/microservice will keep running.
+* As done in previous sections, login to one of your Edge Nodes to verify that agreements are being finalized, and that the appropriate containers are being run.
 
 ## What To Do When Things Go Wrong
 A list of known issues is maintained, here:
