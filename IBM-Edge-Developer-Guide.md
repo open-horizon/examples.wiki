@@ -66,27 +66,30 @@ Begin by registering for an IBM Cloud account by following the instructions, her
 Next, use your IBM Cloud credentials to create a Watson IoT Platform service instance for your organization, here:
 	[https://console.bluemix.net/dashboard/apps/](https://console.bluemix.net/dashboard/apps/)
 Select your deployment region, organization, etc. and tap the “Create Resource” button, then select “Internet of Things” from the panel on the left of the page that is presented:
+
+[[/images/Provisioning_WIoTP.png|Provisioning WIoTP]]
 Figure 2: Provisioning a Service Instance in the Watson IoT Platform
-Then select “Lite” or “IBM” under the “Internet of Things Platform” heading in the panel that appears on the right.  On the Internet of Things Platform page, select region, organization, pricing plan, etc. then tap the “Create” button at the bottom right of the page.  The “Manage” page for your Internet of Things service instance will appear.  Click the “Launch” button and the dashboard page for your service will appear.  The prefix of the URI for your dashboard page contains the 6-character Organization ID that was created for this service instance.  Whenever you are logged in and visiting your organization’s dashboard you will also see your Organization ID at the top right of the page below your account name.  You can also see it on the Settings page.
+
+Then select the “Internet of Things Platform” item in the panel that appears on the right.  On the Internet of Things Platform page, select region, organization, pricing plan, etc. then tap the “Create” button at the bottom right of the page.  The “Manage” page for your Internet of Things service instance will appear.  Click the “Launch” button and the dashboard page for your service will appear.  The prefix of the URI for your dashboard page contains the 6-character Organization ID that was created for this service instance.  Whenever you are logged in and visiting your organization’s dashboard you will also see your Organization ID at the top right of the page below your account name.  You can also see it on the Settings page.
 
 [[/images/OrgID.png|Org ID]]
-Figure 2: Finding your Organization ID.
+Figure 3: Finding your Organization ID.
 
 Note that you will require your Organization ID later in the process, so please note it now.
 Since the IBM Edge features in the Watson IoT Platform (i.e., “Edge Capabilities”) are a technology preview, you will need to turn on two switches on the Settings page in your dashboard.  The first of these is the “Experimental Features” switch as shown in the figure below:
 
 [[/images/Experimental_Features.png|Experimental Features]]
-Figure 3: Experimental Features Switch
+Figure 4: Experimental Features Switch
 
 The other switch, which enables “Edge Capabilities” feature is somewhat hidden.  To access it, scroll to the bottom of the Settings page, and tap the small gear icon at the bottom right, as shown in the figure below:
 
 [[/images/Hidden_Settings.png|Hidden Settings]]
-Figure 4: Hidden Settings
+Figure 5: Hidden Settings
 
 Scroll down the list that is presented and turn on “Edge Preview Mode” switch as shown in the figure below:
 
 [[/images/Edge_Capabilities.png|Edge Capabilities]]
-Figure 5: Enabling “Edge Capabilities” (by turning on “Edge Preview Mode”)
+Figure 6: Enabling “Edge Capabilities” (by turning on “Edge Preview Mode”)
 
 Now define a Watson IoT Gateway Type to introduce your variety of IoT edge machine to the Watson IoT Platform:
 
@@ -126,12 +129,56 @@ And finally, create an API key to enable you to perform operations on the Watson
 * Tap the “Generate” button to complete the process and create your API Key
 
 [[/images/API_Key.png|API Key]]
-Figure 7: Generating and API Key and its Authentication Token
+Figure 7: Generating an API Key and associated Authentication Token
 
 Optionally you may also wish to provide a data schema for communication with your machine Type.  Having a schema defined here can enable IBM and third party data services to be attached to the data streaming from your devices in Step 4 (e.g., to add persistence, monitor for and respond to noteworthy events, perform sophisticated analytics, etc.).  You can do this by tapping “Devices” in the left menu, then tapping “Manage Schemas” in the top menu in the page that appears.
 
 For more detailed information on working with the Watson IoT Platform web pages, please see: [Getting started with Watson IoT Platform](https://console.bluemix.net/docs/services/IoT/index.html#gettingstartedtemplate).
 
+## Step 2. Developing Your IoT Edge Software for Horizon
+
+IBM Edge with Watson IoT supports Docker containers for IoT edge software deployment.  Typically development should occur on an edge machine of the type that will be deployed.
+
+Docker containers were selected for development because they are highly flexible.  Developers are able to code in almost any programming language or combination of languages as long as their code can be packaged as a Docker container.  To support smaller IoT edge machines and in general for speed of deployment and update, it is best if your IoT edge software is compiled (e.g., from Go, C++ or C), and packaged using a small Linux base distribution (e.g., BusyBox, Alpine, or another “lite” distro).  Note however that interpreted languages, with large language support systems and full size linux distros, are also supported as long as your IoT edge machines are able to run them.
+
+This section of the guide covers the creation and packaging of an example simple IoT edge program for IBM Edge with Watson IoT.  First, let’s look at the example code, to see how it will receive initial configuration and credentials, and how it will communicate back to the cloud.  Then we’ll look at packaging this code into a Docker container
+
+### An Example Program
+
+This example Horizon program illustrates how your IoT edge software will:
+
+* Receive configuration from the process environment (e.g., Watson IoT configuration and credentials)
+* Optionally collect data from a local hardware device on the IoT edge machine (e.g., from one or more local Microservice processes which may be provided by IBM or another vendor, or you may write your own), and
+* Optionally publish that data to the Watson IoT Platform in the IBM cloud or subscribe to an MQTT broken to receive instructions from the Watson IoT Platform
+  
+You can find the example Microservice and the example Workload that uses it, here:
+	[https://github.com/open-horizon/examples](https://github.com/open-horizon/examples)
+
+Clone this repository using HTTPS and explore the files to see the Horizon example code.  The “edge/services/cpu_percent” subdirectory contains a simple example Horizon Microservice that is used by the example Workload you will find in the “edge/wiotp/cpu2wiotp” subdirectory.  Both programs are very short scripts (less than 100 lines each) written in the Bourne shell language (the simpler predecessor of Bash).
+
+Note that this example code can be run directly in a host shell on your edge machine (if you manually set the required environment variables).  However, appropriate (very small) Dockerfiles are also provided for both ARM (32 bit and 64 bit) hardware and x86 hardware to enable this example code to be run in Docker containers (as is ultimately required for every Horizon Microservice and Workload).  A typical development workflow for Horizon Microservice and Workload containers is to begin by developing and validating your code locally in a host shell without containers, then when ready, packaging the code into containers and manually deploying and testing the containers locally, then re-validating them on a controlled set of nodes deployed through IBM Edge with Watson IoT Platform, then finally deploying everything globally.  This typical development workflow is illustrated in the figure below:
+
+[[/images/Typical_Workflow.png|Typical Workflow]]
+Figure 8: Development Workflow in IBM Edge with Watson IoT
+
+### Microservices and Workloads
+
+The main program in the example described above is called a Horizon Workload, and it uses a local Horizon Microservice.  The Microservice in this example provides a locally accessible HTTP REST API, delivering host CPU load data in a JSON payload when called by the Workload.  Horizon Microservices and Workloads are each made up of 1 or more Docker containers.  They may be built upon any base Docker container and may be developed with the programming language and support systems of your choice.  Both Microservices and Workloads run constrained with respect to CPU, GPU, memory, and network access within a Docker container sandbox.
+
+How are Microservices and Workloads different?  Unlike Workloads, Microservices are permitted to run in Docker “privileged” mode on the IoT edge machines, and to directly communicate with hardware attached to the IoT edge machines. They should be written in a reusable way, because they are typically used by multiple workloads.  Normally Microservices do not communicate outside of the edge machine where they run.  In contrast, Workloads are prevented from performing privileged OS operations and from directly accessing any hardware.  Workloads are further constrained to enable access only to those Microservices that were specified as dependencies in the associated Workload Definition File (described later in this section) by using a Docker private network to enclose them.  The figure below illustrates the constraints on Microservices and Workloads.
+
+[[/images/MS_WL_IoT_Core.png|Microservices Workloads and IoT Core]]
+Figure 9: Microservices, Workloads, and the IoT Core in IBM Edge with Watson IoT Platform
+
+Horizon may offer both IBM and third party Microservices.  The catalog of available Microservices may be viewed here:
+	[https://staging.bluehorizon.network/microservices/index](https://staging.bluehorizon.network/microservices/index)
+
+In addition, IoT edge software developers may create their own Microservices (in the same manner as they would create a Workload).  Microservice deployment is handled slightly differently than Workload deployment because Microservices typically require more permissions to run correctly.  Deployment details are discussed later in this document.
+
+### Packaging the Example Programs
+
+The example Microservice and Workload described above are both written in the Bourne shell language, so they require very little language support, but they do require some other support software to be installed.  The simple Dockerfiles provided can be used to package this program for either x86 or ARM hosts together with a small Linux distro (alpine) and MQTT client software (which is used to communicate with Watson IoT Platform).
+Makefiles are also provided for the example Workload and the example Microservice.  To run the example, you will begin by starting up the Microservice, then verifying that it is running, then setting up your Watson IoT Platform credentials in the shell environment, then finally starting up the Workload.  A step-by-step walkthrough of this process is provided below.
 
 
 
@@ -141,9 +188,5 @@ For more detailed information on working with the Watson IoT Platform web pages,
 
 
 
-
-
-[[/images/Provisioning_WIoTP.png|Provisioning WIoTP]]
-Figure 99: Provisioning a Service Instance in the Watson IoT Platform
 
 And more to come soon....
