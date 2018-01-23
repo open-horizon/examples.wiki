@@ -111,8 +111,13 @@ mosquitto_sub -v -h $WIOTP_ORG_ID.messaging$WIOTP_TEST_ENV.internetofthings.ibmc
 mosquitto_pub -h $WIOTP_ORG_ID.messaging$WIOTP_TEST_ENV.internetofthings.ibmcloud.com -p 8883 -i "g:$WIOTP_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID" -u "use-token-auth" -P "$WIOTP_GW_TOKEN" --cafile $WIOTP_PEM_FILE -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json -m '{"message": "Hello, world."}'
 ```
 * You should see the "Hello, world." message appear in the output of the first shell
+
 ## Register Your Edge Node
 Now register your node onto the IBM Edge and verify that it is connected properly before proceeding to develop and publish your code.
+* If you have run thru this document before on this machine, do this to clean up:
+```
+cp /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template.orig /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template
+```
 * Register the node and start the local Watson IoT Platform agent:
 ```
 wiotp_agent_setup --org $WIOTP_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken "$WIOTP_GW_TOKEN" -cn $WIOTP_EDGE_MQTT_IP --cloudDisableCertCheck true
@@ -138,9 +143,9 @@ docker ps
 ```
 hzn agreement list -r | jq .  # see agreement_terminated_time, terminated_description
 ```
-* Manually have the gateway send data to the cloud via the local IoT-Core edge connector (first start the mosquitto_sub command from the previous section in another shell):
+* Manually verify that the gateway can send data to the cloud via the local IoT-Core edge connector (first start the mosquitto_sub command from the previous section in another shell):
 ```
-wiotp_gwrlac_grp_add_device $WIOTP_ORG_ID "$WIOTP_API_KEY" "$WIOTP_API_TOKEN" $WIOTP_GW_TYPE $WIOTP_GW_ID $WIOTP_GW_TYPE $WIOTP_GW_ID ${WIOTP_TEST_ENV#.}
+wiotp_gwrlac_grp_add_device $WIOTP_ORG_ID "$WIOTP_API_KEY" "$WIOTP_API_TOKEN" $WIOTP_GW_TYPE $WIOTP_GW_ID $WIOTP_GW_TYPE $WIOTP_GW_ID
 
 mosquitto_pub -h $WIOTP_EDGE_MQTT_IP -p 8883 -i "g:$WIOTP_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID" -u "use-token-auth" -P "$WIOTP_GW_TOKEN" --cafile /var/wiotp-edge/persist/dc/ca/ca.pem -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json -m '{"message": "Hello from the edge"}' -d
 ```
@@ -155,11 +160,11 @@ Note that simple example code (<100 lines) for a Microservice that monitors CPU 
 cd ~
 git clone https://github.com/open-horizon/examples.git
 cd ~/examples/edge/services/cpu_percent
-make          # build the CPU microservice
-make run      # (optionally) run the CPU microservice
-make check    # (optionally) verify that the (running) microservice is working
+VERSION=$CPU_VERSION make          # build the CPU microservice
+VERSION=$CPU_VERSION make run      # (optionally) run the CPU microservice
+VERSION=$CPU_VERSION make check    # (optionally) verify that the (running) microservice is working
 cd ~/examples/edge/wiotp/cpu2wiotp
-make          # build the example workload
+VERSION=$CPU2WIOTP_VERSION make          # build the example workload
 ```
 * Login, then build, tag and push the example images to your account on docker hub, using the version numbers in the environment.  E.g.:
 ```
@@ -173,9 +178,13 @@ docker push $DOCKER_HUB_ID/example_wl_${ARCH1}_cpu2wiotp:$CPU2WIOTP_VERSION
 To sign your containers you will need a signing key, and some small JSON files to describe each container:
 * Create an asymmetric self-signing key and import it into the local Horizon agent:
 ```
-hzn key create 'Your Company Name' 'you@yourcompany.com' -i
+hzn key create 'Your Company Name' 'you@yourcompany.com' -l 2048 --import
+hzn key list
+export PRIVATE_KEY_FILE=$HOME/keys/xxx-private.key   # set to the key that was created
+export PUBLIC_KEY_FILE=$HOME/keys/xxx-public.pem   # set to the key that was created
 ```
-* The above step will create two files in the current directory with names ending in "-private.key" and "-public.pem".  The private key file will be used in the sign-and-publish steps below, and the public key file may be used to verify your containers after signing them. 
+* The above step will create two files in the current directory with names ending in "-private.key" and "-public.pem".  The private key file will be used in the sign-and-publish steps below, and the public key file may be used to verify your containers after signing them.
+
 ### Microservices (Optional)
 * If you have developed a Microservice, create a json Microservice definition file.  If you pulled the example code, the command below will generate an appropriate file from your environment variables:
 ```
@@ -183,15 +192,15 @@ envsubst < ~/examples/edge/services/cpu_percent/horizon/cpu-template.json > ~/ms
 ```
 * Publish your Microservice (using your manually edited, or generated, definition file):
 ```
-USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" microservice publish -o $WIOTP_ORG_ID -k ./*-private.key -f ~/ms_def.json
+hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" microservice publish -o $WIOTP_ORG_ID -k ./*-private.key -f ~/ms_def.json
 ```
 * Verify that your Microservice was published:
 ```
-USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" microservice list -o $WIOTP_ORG_ID | jq .
+hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" microservice list -o $WIOTP_ORG_ID | jq .
 ```
 * Verify the signature of your Microservice:
 ```
-USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" microservice verify -o $WIOTP_ORG_ID -k ./*-public.pem internetofthings.ibmcloud.com-microservices-cpu_${CPU_VERSION}_${ARCH2}
+hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" microservice verify -o $WIOTP_ORG_ID -k ./*-public.pem internetofthings.ibmcloud.com-microservices-cpu_${CPU_VERSION}_${ARCH2}
 ```
 ### Workload (Required)
 * Create a json Workload definition file.  If you pulled the example code, the command below will generate an appropriate file from your environment variables:
@@ -200,15 +209,15 @@ envsubst < ~/examples/edge/wiotp/cpu2wiotp/horizon/cpu2wiotp-template.json > ~/w
 ```
 * Publish your Workload (using your manually edited, or generated, definition file):
 ```
-USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload publish -o $WIOTP_ORG_ID -k ./*-private.key -f ~/wl_def.json
+hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload publish -o $WIOTP_ORG_ID -k ./*-private.key -f ~/wl_def.json
 ```
 * Verify that your Workload was published:
 ```
-USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload list -o $WIOTP_ORG_ID | jq .
+hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload list -o $WIOTP_ORG_ID | jq .
 ```
 Verify the signature of your Workload:
 ```
-USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload verify -o $WIOTP_ORG_ID -k ./*-public.pem internetofthings.ibmcloud.com-workloads-cpu2wiotp_${CPU2WIOTP_VERSION}_${ARCH2}
+hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload verify -o $WIOTP_ORG_ID -k ./*-public.pem internetofthings.ibmcloud.com-workloads-cpu2wiotp_${CPU2WIOTP_VERSION}_${ARCH2}
 ```
 ## Set up the Deployment Pattern for Your Code
 The IBM Edge deploys Patterns of code onto devices of the same Gateway type.  Here you will update the already existing deployment Pattern for your Gateway Type so that it includes the workload you just built.  That is, you will "insert" your Workload into the Pattern for your Gateway type.
@@ -218,11 +227,11 @@ envsubst < ~/examples/edge/wiotp/cpu2wiotp/horizon/pattern/insert-cpu2wiotp-temp
 ```
 * Add your Workload into the Pattern for your Gateway type:
 ```
-USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" pattern insertworkload -o $WIOTP_ORG_ID -k ./*-private.key -f ~/pi_def.json $WIOTP_GW_TYPE
+hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" pattern insertworkload -o $WIOTP_ORG_ID -k ./*-private.key -f ~/pi_def.json $WIOTP_GW_TYPE
 ```
 * Verify that your Workload was inserted into the Pattern for your Gateway type:
 ```
-USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" pattern list -o $WIOTP_ORG_ID $WIOTP_GW_TYPE | jq .
+hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" pattern list -o $WIOTP_ORG_ID $WIOTP_GW_TYPE | jq .
 ```
 ## Re-register Your Node With The Updated Pattern
 Now that your Workload is part of the deployment Pattern for your Gateway type, you need to unregister your Edge Node, then register it again with this same deployment pattern.  This is to protect the security of the Edge Nodes.  Any new Edge Nodes of the Gateway type would only have to register once, but since your first Edge Node was registered with the Pattern before this Workload was added, it must be re-registered to this new Pattern that just happens to have the same name.  Also, at registration time is when Workload configuration variables are given values.
@@ -260,11 +269,11 @@ In order to update your Workload code, you simply edit, build, and test your cod
 Once the files are ready, just two simple steps are required for the developer, on their development machine:
 * Sign and publish the updated Workload container:
 ```
-USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload publish -o $WIOTP_ORG_ID -k ./*-private.key -f ~/wl_def.json
+hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload publish -o $WIOTP_ORG_ID -k ./*-private.key -f ~/wl_def.json
 ```
 * Insert the updated Workload container into the Pattern for this Gateway type:
 ```
-USING_API_KEY=1 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" pattern insertworkload -o $WIOTP_ORG_ID -k ./*-private.key -f ~/pi_def.json $WIOTP_GW_TYPE
+hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" pattern insertworkload -o $WIOTP_ORG_ID -k ./*-private.key -f ~/pi_def.json $WIOTP_GW_TYPE
 ```
 As done in previous sections, you may wish to login to one or more of your Edge Nodes to verify that agreements are being finalized, and that the appropriate containers are being run.
 
