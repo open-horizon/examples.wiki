@@ -192,7 +192,7 @@ envsubst < ~/examples/edge/services/cpu_percent/horizon/cpu-template.json > ~/ms
 ```
 * Publish your Microservice (using your manually edited, or generated, definition file):
 ```
-hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" microservice publish -o $WIOTP_ORG_ID -k ./*-private.key -f ~/ms_def.json
+hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" microservice publish -o $WIOTP_ORG_ID -k $PRIVATE_KEY_FILE -f ~/ms_def.json
 ```
 * Verify that your Microservice was published:
 ```
@@ -200,7 +200,7 @@ hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" microservice list -o $WIOTP_OR
 ```
 * Verify the signature of your Microservice:
 ```
-hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" microservice verify -o $WIOTP_ORG_ID -k ./*-public.pem internetofthings.ibmcloud.com-microservices-cpu_${CPU_VERSION}_${ARCH2}
+hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" microservice verify -o $WIOTP_ORG_ID -k $PUBLIC_KEY_FILE internetofthings.ibmcloud.com-microservices-cpu_${CPU_VERSION}_${ARCH2}
 ```
 ### Workload (Required)
 * Create a json Workload definition file.  If you pulled the example code, the command below will generate an appropriate file from your environment variables:
@@ -209,7 +209,7 @@ envsubst < ~/examples/edge/wiotp/cpu2wiotp/horizon/cpu2wiotp-template.json > ~/w
 ```
 * Publish your Workload (using your manually edited, or generated, definition file):
 ```
-hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload publish -o $WIOTP_ORG_ID -k ./*-private.key -f ~/wl_def.json
+hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload publish -o $WIOTP_ORG_ID -k $PRIVATE_KEY_FILE -f ~/wl_def.json
 ```
 * Verify that your Workload was published:
 ```
@@ -217,22 +217,23 @@ hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload list -o $WIOTP_ORG_ID
 ```
 Verify the signature of your Workload:
 ```
-hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload verify -o $WIOTP_ORG_ID -k ./*-public.pem internetofthings.ibmcloud.com-workloads-cpu2wiotp_${CPU2WIOTP_VERSION}_${ARCH2}
+hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload verify -o $WIOTP_ORG_ID -k $PUBLIC_KEY_FILE internetofthings.ibmcloud.com-workloads-cpu2wiotp_${CPU2WIOTP_VERSION}_${ARCH2}
 ```
 ## Set up the Deployment Pattern for Your Code
-The IBM Edge deploys Patterns of code onto devices of the same Gateway type.  Here you will update the already existing deployment Pattern for your Gateway Type so that it includes the workload you just built.  That is, you will "insert" your Workload into the Pattern for your Gateway type.
+The IBM Edge deploys Patterns of code onto WIoTP gateways. The deployment pattern used for a particular gateway is the pattern with the same name as its gateway type.  Here you will update the already existing deployment Pattern for your Gateway Type so that it includes the workload you just built.  That is, you will "insert" your Workload into the Pattern for your Gateway type.
 * Create json to add your Workload to the pattern for your Gateway type.  If you pulled the example code, the command below will generate an appropriate file from your environment variables:
 ```
 envsubst < ~/examples/edge/wiotp/cpu2wiotp/horizon/pattern/insert-cpu2wiotp-template.json > ~/pi_def.json
 ```
 * Add your Workload into the Pattern for your Gateway type:
 ```
-hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" pattern insertworkload -o $WIOTP_ORG_ID -k ./*-private.key -f ~/pi_def.json $WIOTP_GW_TYPE
+hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" pattern insertworkload -o $WIOTP_ORG_ID -k $PRIVATE_KEY_FILE -f ~/pi_def.json $WIOTP_GW_TYPE
 ```
 * Verify that your Workload was inserted into the Pattern for your Gateway type:
 ```
 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" pattern list -o $WIOTP_ORG_ID $WIOTP_GW_TYPE | jq .
 ```
+
 ## Re-register Your Node With The Updated Pattern
 Now that your Workload is part of the deployment Pattern for your Gateway type, you need to unregister your Edge Node, then register it again with this same deployment pattern.  This is to protect the security of the Edge Nodes.  Any new Edge Nodes of the Gateway type would only have to register once, but since your first Edge Node was registered with the Pattern before this Workload was added, it must be re-registered to this new Pattern that just happens to have the same name.  Also, at registration time is when Workload configuration variables are given values.
 
