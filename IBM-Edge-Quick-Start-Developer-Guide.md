@@ -114,9 +114,11 @@ mosquitto_pub -h $WIOTP_ORG_ID.messaging$WIOTP_TEST_ENV.internetofthings.ibmclou
 
 ## Register Your Edge Node
 Now register your node onto the IBM Edge and verify that it is connected properly before proceeding to develop and publish your code.
-* If you have run thru this document before on this machine, do this to clean up:
+* **If you have run thru this document before** on this machine, do this to clean up:
 ```
+hzn exchange -o $WIOTP_ORG_ID -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" pattern removeworkload $WIOTP_GW_TYPE $WIOTP_ORG_ID https://internetofthings.ibmcloud.com/workloads/cpu2wiotp $ARCH2
 cp /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template.orig /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template
+hzn unregister -f
 ```
 * Register the node and start the local Watson IoT Platform agent:
 ```
