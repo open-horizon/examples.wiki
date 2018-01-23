@@ -87,8 +87,17 @@ export CPU2WIOTP_VERSION=1.1.8
 export WIOTP_PEM_FILE=~/messaging.pem
 export HZN_DEVICE_ID="g@${WIOTP_GW_TYPE}@$WIOTP_GW_ID"
 ```
-## Verify Your Gateway Credentials
-Optionally you can use the mosquitto-clients package to verify your credentials by opening two Linux shells and subscribing to the IBM Watson IoT Platform MQTT message broker in one shell, and publishing a message to that broker in the other (which you should see in the subscribed shell).
+## Verify Your Gateway Credentials and Access
+
+List your gateway type and instance:
+```
+hzn wiotp -o $WIOTP_ORG_ID -A "$WIOTP_API_KEY:$WIOTP_API_TOKEN" type list | jq .
+hzn wiotp -o $WIOTP_ORG_ID -A "$WIOTP_API_KEY:$WIOTP_API_TOKEN" type list $WIOTP_GW_TYPE | jq .
+hzn wiotp -o $WIOTP_ORG_ID -A "$WIOTP_API_KEY:$WIOTP_API_TOKEN" device list $WIOTP_GW_TYPE | jq .
+hzn wiotp -o $WIOTP_ORG_ID -A "$WIOTP_API_KEY:$WIOTP_API_TOKEN" device list $WIOTP_GW_TYPE $WIOTP_GW_ID | jq .
+``` 
+
+Use the mosquitto-clients package to verify your credentials by opening two Linux shells and subscribing to the IBM Watson IoT Platform MQTT message broker in one shell, and publishing a message to that broker in the other (which you should see in the subscribed shell).
 * In order to communicate with the Watson IoT Platform MQTT broker, you will need to download the security certificate chain from IBM:
 ```
 wget -O $WIOTP_PEM_FILE https://raw.githubusercontent.com/ibm-watson-iot/iot-python/master/src/ibmiotf/messaging.pem
@@ -106,7 +115,7 @@ mosquitto_pub -h $WIOTP_ORG_ID.messaging$WIOTP_TEST_ENV.internetofthings.ibmclou
 Now register your node onto the IBM Edge and verify that it is connected properly before proceeding to develop and publish your code.
 * Register the node and start the local Watson IoT Platform agent:
 ```
-wiotp_agent_setup --org $WIOTP_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken "$WIOTP_GW_TOKEN" -cn $WIOTP_EDGE_MQTT_IP
+wiotp_agent_setup --org $WIOTP_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken "$WIOTP_GW_TOKEN" -cn $WIOTP_EDGE_MQTT_IP --cloudDisableCertCheck true
 ```
 * Confirm that registration was successful:
 ```
@@ -129,6 +138,13 @@ docker ps
 ```
 hzn agreement list -r | jq .  # see agreement_terminated_time, terminated_description
 ```
+* Manually have the gateway send data to the cloud via the local IoT-Core edge connector (first start the mosquitto_sub command from the previous section in another shell):
+```
+wiotp_gwrlac_grp_add_device $WIOTP_ORG_ID "$WIOTP_API_KEY" "$WIOTP_API_TOKEN" $WIOTP_GW_TYPE $WIOTP_GW_ID $WIOTP_GW_TYPE $WIOTP_GW_ID ${WIOTP_TEST_ENV#.}
+
+mosquitto_pub -h $WIOTP_EDGE_MQTT_IP -p 8883 -i "g:$WIOTP_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID" -u "use-token-auth" -P "$WIOTP_GW_TOKEN" --cafile /var/wiotp-edge/persist/dc/ca/ca.pem -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json -m '{"message": "Hello from the edge"}' -d
+```
+
 ## Develop and Publish Your Code
 Begin by building and testing your code in one or more docker containers.  When you are ready, push them to docker hub, or a private docker registry, and publish them to the IBM Exchange.  Note that in order to publish your containers you will need to cryptographically sign them as shown below.
 In IBM Edge terminology, your code is a "Workload" that will run on Edge Nodes.  Your Workload may also use and require one or more "Microservices" (perhaps developed by IBM, or coded by you or third parties).  Microservices typically run with elevated privileges so they can access hardware or operating system resources.  For more information, see the [https://github.com/open-horizon/examples/wiki/IBM-Edge-Developer-Guide](https://github.com/open-horizon/examples/wiki/IBM-Edge-Developer-Guide),
@@ -225,7 +241,7 @@ hzn unregister -f
 ```
 * Re-register your Edge Node with the updated pattern and your edited input file:
 ```
-wiotp_agent_setup --org $WIOTP_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken "$WIOTP_GW_TOKEN" -cn $WIOTP_EDGE_MQTT_IP
+wiotp_agent_setup --org $WIOTP_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken "$WIOTP_GW_TOKEN" -cn $WIOTP_EDGE_MQTT_IP --cloudDisableCertCheck true
 ```
 * As done in the previous registration section, verify that agreements are finalized.
 * Note that you should see two agreements finalized:
