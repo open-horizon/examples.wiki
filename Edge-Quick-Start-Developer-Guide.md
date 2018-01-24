@@ -1,14 +1,14 @@
-# IBM Edge Quick Start Developer Guide
+# Edge Quick Start Developer Guide
 
-This Developer Guide provides a concise description of the process for developing. testing and deploying user-developed code in the IBM Edge environment by walking through the deployment of some example code.
+This Developer Guide provides a concise description of the process for developing. testing and deploying user-developed code in the Edge environment by walking through the deployment of some example code.
 
 Please note that a more technically detailed "Developer Guide" is available here:
-* [https://github.com/open-horizon/examples/wiki/IBM-Edge-Developer-Guide](https://github.com/open-horizon/examples/wiki/IBM-Edge-Developer-Guide)
+* [https://github.com/open-horizon/examples/wiki/Edge-Developer-Guide](https://github.com/open-horizon/examples/wiki/Edge-Developer-Guide)
 
 Additional information is available, and questions may be asked, in our forum, at:
 * [https://discourse.bluehorizon.network/](https://discourse.bluehorizon.network/)
 
-The IBM Edge is based upon the open source Horizon project:
+The Edge is based upon the open source Horizon project:
 * [https://github.com/open-horizon](https://github.com/open-horizon)
 
 There are therefore several references to Horizon, and the "hzn" Linux shell command in this document.
@@ -113,7 +113,7 @@ mosquitto_pub -h $WIOTP_ORG_ID.messaging$WIOTP_TEST_ENV.internetofthings.ibmclou
 * You should see the "Hello, world." message appear in the output of the first shell
 
 ## Register Your Edge Node
-Now register your node onto the IBM Edge and verify that it is connected properly before proceeding to develop and publish your code.
+Now register your node onto the Edge system and verify that it is connected properly before proceeding to develop and publish your code.
 * **If you have run thru this document before** on this machine, do this to clean up:
 ```
 hzn exchange -o $WIOTP_ORG_ID -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" pattern removeworkload $WIOTP_GW_TYPE $WIOTP_ORG_ID https://internetofthings.ibmcloud.com/workloads/cpu2wiotp $ARCH2
@@ -154,7 +154,7 @@ mosquitto_pub -h $WIOTP_EDGE_MQTT_IP -p 8883 -i "g:$WIOTP_ORG_ID:$WIOTP_GW_TYPE:
 
 ## Develop and Publish Your Code
 Begin by building and testing your code in one or more docker containers.  When you are ready, push them to docker hub, or a private docker registry, and publish them to the IBM Exchange.  Note that in order to publish your containers you will need to cryptographically sign them as shown below.
-In IBM Edge terminology, your code is a "Workload" that will run on Edge Nodes.  Your Workload may also use and require one or more "Microservices" (perhaps developed by IBM, or coded by you or third parties).  Microservices typically run with elevated privileges so they can access hardware or operating system resources.  For more information, see the [https://github.com/open-horizon/examples/wiki/IBM-Edge-Developer-Guide](https://github.com/open-horizon/examples/wiki/IBM-Edge-Developer-Guide),
+In Edge terminology, your code is a "Workload" that will run on Edge Nodes.  Your Workload may also use and require one or more "Microservices" (perhaps developed by IBM, or coded by you or third parties).  Microservices typically run with elevated privileges so they can access hardware or operating system resources.  For more information, see the [https://github.com/open-horizon/examples/wiki/IBM-Edge-Developer-Guide](https://github.com/open-horizon/examples/wiki/IBM-Edge-Developer-Guide),
 Note that simple example code (<100 lines) for a Microservice that monitors CPU load percentage and makes it available to Workloads through a REST API, and simple example code for a Workload that consumes that Microservice and publishes its data to the Watson IoT Platform is available here:
 [https://github.com/open-horizon/examples](https://github.com/open-horizon/examples)
 * Build and test your code using docker containers (using any language, any set of libraries, any Linux distro, inside your docker containers).  If you want to use the "example" repo above, and:
@@ -220,7 +220,7 @@ Verify the signature of your Workload:
 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload verify -o $WIOTP_ORG_ID -k $PUBLIC_KEY_FILE internetofthings.ibmcloud.com-workloads-cpu2wiotp_${CPU2WIOTP_VERSION}_${ARCH2}
 ```
 ## Set up the Deployment Pattern for Your Code
-The IBM Edge deploys Patterns of code onto WIoTP gateways. The deployment pattern used for a particular gateway is the pattern with the same name as its gateway type.  Here you will update the already existing deployment Pattern for your Gateway Type so that it includes the workload you just built.  That is, you will "insert" your Workload into the Pattern for your Gateway type.
+The Edge system deploys Patterns of code onto WIoTP gateways. The deployment pattern used for a particular gateway is the pattern with the same name as its gateway type.  Here you will update the already existing deployment Pattern for your Gateway Type so that it includes the workload you just built.  That is, you will "insert" your Workload into the Pattern for your Gateway type.
 * Create json to add your Workload to the pattern for your Gateway type.  If you pulled the example code, the command below will generate an appropriate file from your environment variables:
 ```
 envsubst < ~/examples/edge/wiotp/cpu2wiotp/horizon/pattern/insert-cpu2wiotp-template.json > ~/pi_def.json
@@ -311,7 +311,7 @@ Docker commands are also useful for observing the operation of the system on edg
 docker ps
 docker inspect ...
 ```
-The IBM Edge code relies heavily on REST APIs and as a consequence, the popular Linux "curl" command can also be a powerful tool for debugging.  In fact most of the functionality of the hzn command is implemented by invoking REST APIs from the Horizon Exchange in the cloud, or the local Horizon Agent on the Edge Node.  Often you can run an hzn command with the "-v" (verbose) argument to see the REST API methods being used behind the scenes for the command, and their results.  You can then use this information to directly interact with the APIs using curl:
+The Edge system code relies heavily on REST APIs and as a consequence, the popular Linux "curl" command can also be a powerful tool for debugging.  In fact most of the functionality of the hzn command is implemented by invoking REST APIs from the Horizon Exchange in the cloud, or the local Horizon Agent on the Edge Node.  Often you can run an hzn command with the "-v" (verbose) argument to see the REST API methods being used behind the scenes for the command, and their results.  You can then use this information to directly interact with the APIs using curl:
 * Example "verbose" output from hzn:
 ```
 [verbose] GET http://localhost/status
