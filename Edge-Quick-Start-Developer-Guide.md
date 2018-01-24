@@ -71,7 +71,6 @@ export WIOTP_API_KEY='a-myapikeyrandomchars'
 export WIOTP_API_TOKEN='myapikeytoken'
 
 # These variables must be set appropriately for your specific Edge Node
-export WIOTP_EDGE_MQTT_IP=myLANipaddress # Typically 192.168.x.x, or 10.x.x.x, not a routable IP address
 export ARCH1=x86     # or arm for Raspberry Pi, or arm64 for TX2
 export ARCH2=amd64   # or arm for Raspberry Pi, or arm64 for TX2
 
@@ -120,9 +119,15 @@ hzn exchange -o $WIOTP_ORG_ID -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" pattern remov
 cp /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template.orig /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template
 hzn unregister -f
 ```
+* Get the latest version of wiotp_create_certificate.sh (this is a temporary step):
+```
+mv /usr/wiotp-edge/bin/wiotp_create_certificate.sh /usr/wiotp-edge/bin/wiotp_create_certificate.sh.orig
+wget -O /usr/wiotp-edge/bin/wiotp_create_certificate.sh https://raw.githubusercontent.com/open-horizon/horizon-deb-packager/master/pkgsrc/seed/horizon-wiotp/fs/usr/wiotp-edge/bin/wiotp_create_certificate.sh
+chmod +x /usr/wiotp-edge/bin/wiotp_create_certificate.sh
+```
 * Register the node and start the local Watson IoT Platform agent:
 ```
-wiotp_agent_setup --org $WIOTP_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken "$WIOTP_GW_TOKEN" -cn $WIOTP_EDGE_MQTT_IP --cloudDisableCertCheck true
+wiotp_agent_setup --org $WIOTP_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken "$WIOTP_GW_TOKEN" -cn 'edge-connector' --cloudDisableCertCheck true
 ```
 * Confirm that registration was successful:
 ```
@@ -149,7 +154,7 @@ hzn agreement list -r | jq .  # see agreement_terminated_time, terminated_descri
 ```
 wiotp_gwrlac_grp_add_device $WIOTP_ORG_ID "$WIOTP_API_KEY" "$WIOTP_API_TOKEN" $WIOTP_GW_TYPE $WIOTP_GW_ID $WIOTP_GW_TYPE $WIOTP_GW_ID
 
-mosquitto_pub -h $WIOTP_EDGE_MQTT_IP -p 8883 -i "g:$WIOTP_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID" -u "use-token-auth" -P "$WIOTP_GW_TOKEN" --cafile /var/wiotp-edge/persist/dc/ca/ca.pem -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json -m '{"message": "Hello from the edge"}' -d
+mosquitto_pub -h localhost -p 8883 -i "g:$WIOTP_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID" -u "use-token-auth" -P "$WIOTP_GW_TOKEN" --cafile /var/wiotp-edge/persist/dc/ca/ca.pem -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json -m '{"message": "Hello from the edge"}' -d
 ```
 
 ## Develop and Publish Your Code
@@ -252,7 +257,7 @@ hzn unregister -f
 ```
 * Re-register your Edge Node with the updated pattern and your edited input file:
 ```
-wiotp_agent_setup --org $WIOTP_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken "$WIOTP_GW_TOKEN" -cn $WIOTP_EDGE_MQTT_IP --cloudDisableCertCheck true
+wiotp_agent_setup --org $WIOTP_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken "$WIOTP_GW_TOKEN" -cn 'edge-connector' --cloudDisableCertCheck true
 ```
 * Give your gateway access to send MQTT messages via the local IoT-Core edge-connector:
 ```
