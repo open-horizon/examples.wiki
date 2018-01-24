@@ -154,7 +154,7 @@ mosquitto_pub -h $WIOTP_EDGE_MQTT_IP -p 8883 -i "g:$WIOTP_ORG_ID:$WIOTP_GW_TYPE:
 
 ## Develop and Publish Your Code
 Begin by building and testing your code in one or more docker containers.  When you are ready, push them to docker hub, or a private docker registry, and publish them to the IBM Exchange.  Note that in order to publish your containers you will need to cryptographically sign them as shown below.
-In Edge terminology, your code is a "Workload" that will run on Edge Nodes.  Your Workload may also use and require one or more "Microservices" (perhaps developed by IBM, or coded by you or third parties).  Microservices typically run with elevated privileges so they can access hardware or operating system resources.  For more information, see the [https://github.com/open-horizon/examples/wiki/IBM-Edge-Developer-Guide](https://github.com/open-horizon/examples/wiki/IBM-Edge-Developer-Guide),
+In Edge terminology, your code is a "Workload" that will run on Edge Nodes.  Your Workload may also use and require one or more "Microservices" (perhaps developed by IBM, or coded by you or third parties).  Microservices typically run with elevated privileges so they can access hardware or operating system resources.  For more information, see the [https://github.com/open-horizon/examples/wiki/Edge-Developer-Guide](https://github.com/open-horizon/examples/wiki/Edge-Developer-Guide),
 Note that simple example code (<100 lines) for a Microservice that monitors CPU load percentage and makes it available to Workloads through a REST API, and simple example code for a Workload that consumes that Microservice and publishes its data to the Watson IoT Platform is available here:
 [https://github.com/open-horizon/examples](https://github.com/open-horizon/examples)
 * Build and test your code using docker containers (using any language, any set of libraries, any Linux distro, inside your docker containers).  If you want to use the "example" repo above, and:
@@ -294,7 +294,7 @@ hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" pattern insertworkload -o $WIO
 
 ## What To Do When Things Go Wrong
 A list of known issues is maintained, here:
-* [https://github.com/open-horizon/examples/wiki/Known-Issues-With-IBM-Edge-and-IoT-Core-Components](https://github.com/open-horizon/examples/wiki/Known-Issues-With-IBM-Edge-and-IoT-Core-Components)
+* [https://github.com/open-horizon/examples/wiki/Known-Issues-With-Edge-and-IoT-Core-Components](https://github.com/open-horizon/examples/wiki/Known-Issues-With-Edge-and-IoT-Core-Components)
 
 You may wish to explore the "hzn" command, a powerful tool for debugging this system:
 * Online help is available within hzn:
