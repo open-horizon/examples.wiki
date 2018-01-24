@@ -7,7 +7,7 @@ This wiki is a central resource for getting started with IBM's edge solution.  Y
 
 Open-horizon is an open-source project and codebase for Edge compute delivery and autonomous, no-ops deployment.  The original experimental project, [BlueHorizon](https://bluehorizon.network/) pages will provide an [introduction](https://bluehorizon.network/documentation/introduction) to the emerging Edge compute paradigm, and to the design of the system. 
 * **Examples** are given in this repository, along with a quick start guide and detailed developer guide. 
-  * [CPU Load Microservice](https://github.com/open-horizon/examples/tree/master/edge/services/cpu_percent) / [CPU Load to Watson IoT Platform](https://github.com/open-horizon/examples/tree/master/edge/wiotp/cpu2wiotp)
+  * [CPU Load Microservice](https://github.com/open-horizon/examples/tree/master/edge/services/cpu_percent) / [CPU Load to IBM Watson IoT Platform](https://github.com/open-horizon/examples/tree/master/edge/wiotp/cpu2wiotp)
   * [Edge Quick Start Developer Guide](Edge-Quick-Start-Developer-Guide)
   * [Edge Developer Guide](Edge-Developer-Guide)
 
