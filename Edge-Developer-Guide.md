@@ -1,6 +1,6 @@
 # Edge Developer Guide
 
-This Developer Guide provides a technically detailed description of the process for developing. testing and deploying user-developed code in the IBM Edge environment.
+This Developer Guide provides a technically detailed description of the process for developing. testing and deploying user-developed code in the Edge environment.
 
 Please note that a more concise "Quick Start Developer Guide" is available here:
 * [https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Developer-Guide](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Developer-Guide)
@@ -8,7 +8,7 @@ Please note that a more concise "Quick Start Developer Guide" is available here:
 Additional information is available, and questions may be asked, in our forum, at:
 * [https://discourse.bluehorizon.network/](https://discourse.bluehorizon.network/)
 
-The IBM Edge is based upon the open source Horizon project:
+The Edge is based upon the open source Horizon project:
 * [https://github.com/open-horizon](https://github.com/open-horizon)
 
 There are therefore several references to Horizon, and the "hzn" Linux shell command in this document.
@@ -42,7 +42,7 @@ In this section you will:
 
 * Obtain an IBM Cloud account
 * Provision an Organization in Watson IoT Platform,
-* Define a Gateway Type as a logical representation of one of the varieties of Edge Node you want to manage with IBM's edge system
+* Define a Gateway Type as a logical representation of one of the varieties of Edge Node you want to manage with the Edge system
 * Define a Gateway ID, which is a logical representation of one instance of a particular Gateway Type -- i.e., a logical representation for one physical Edge Node
 * Optionally you may wish to consider defining a Schema for any data you may be sending from your edge machines to Watson IoT Platform (this will enable a wide variety of IBM Watson, IBM Cloud and third party tools to be easily plugged in to your data stream -- this is described later, in Step 5).
 
@@ -134,7 +134,7 @@ This example Horizon program illustrates how your IoT edge software will:
 
 * Receive configuration from the process environment (e.g., Watson IoT configuration and credentials)
 * Optionally collect data from a local hardware device on the IoT edge machine (e.g., from one or more local Microservice processes which may be provided by IBM or another vendor, or you may write your own), and
-* Optionally publish that data to the Watson IoT Platform in the IBM cloud or subscribe to an MQTT broken to receive instructions from the Watson IoT Platform
+* Optionally publish that data to the Watson IoT Platform in the IBM Cloud or subscribe to an MQTT broken to receive instructions from the Watson IoT Platform
   
 You can find the example Microservice and the example Workload that uses it, here:
 	[https://github.com/open-horizon/examples](https://github.com/open-horizon/examples)
@@ -452,3 +452,4 @@ As this technology preview matures, this developer guide will grow.  Coming soon
   * using the hzn command (try "hzn --help" or "hzn <subcommand> --help" for info in the meantime)
   * directly using the REST APIs, with documentation for the REST APIs of the Horizon Exchange and the Horizon Agent (you can run hzn commands with "-v" in the meantime to see which REST APIs it uses, and their results)
   * using docker commands to diagnose common issues (google for Docker info in the meantime)
+
