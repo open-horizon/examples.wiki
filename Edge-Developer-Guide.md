@@ -1,5 +1,7 @@
 # Edge Developer Guide
 
+## PLEASE NOTE: This document is under development.  Please use the Quick Start linked below as your primary source for commands to use and operational sequence.  Feel free to use this document for greater understanding, diagrams and explanations that are not present in the Quick Start, but the Quick Start is the definitive guide to the operational procedures and command syntax you need to use.
+
 This Developer Guide provides a technically detailed description of the process for developing. testing and deploying user-developed code in the Edge environment.
 
 Please note that a more concise "Quick Start Developer Guide" is available here:
