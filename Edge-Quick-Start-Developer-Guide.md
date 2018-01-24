@@ -178,6 +178,7 @@ docker push $DOCKER_HUB_ID/example_wl_${ARCH1}_cpu2wiotp:$CPU2WIOTP_VERSION
 To sign your containers you will need a signing key, and some small JSON files to describe each container:
 * Create an asymmetric self-signing key and import it into the local Horizon agent:
 ```
+cd ~
 hzn key create 'Your Company Name' 'you@yourcompany.com' -l 2048 --import
 hzn key list
 export PRIVATE_KEY_FILE=$HOME/xxx-private.key   # set to the key that was created
