@@ -18,14 +18,12 @@ Edge simplifies and secures the global deployment and maintenance of software on
 ## Overview
 In order to have Edge with Watson IoT manage your edge machines you need to:
 
-1. Appropriately configure your organization in the Watson IoT Platform in the IBM cloud,
-1. Develop your code in Docker containers with nearly complete freedom:
-
- a. Use any recent Linux distribution,
- a. Use any programming language and libraries,
-
-1. Push your container images to a Docker registry, cryptographically sign them, and publish them to the Horizon Exchange,
-1. Configure the Horizon package on your edge machines, and register each one specifying its Gateway Type (i.e., the software deployment Pattern it should run),
+* Appropriately configure your organization in the Watson IoT Platform in the IBM cloud,
+* Develop your code in Docker containers with nearly complete freedom:
+  * Use any recent Linux distribution,
+  * Use any programming language and libraries,
+* Push your container images to a Docker registry, cryptographically sign them, and publish them to the Horizon Exchange,
+* Configure the Horizon package on your edge machines, and register each one specifying its Gateway Type (i.e., the software deployment Pattern it should run),
 
 The Watson IoT Agbots will then discover the Edge Agents running on your Edge Nodes and collaborate with them to manage the secure global deployment of your code (and configuration) to all of your Edge Nodes.  You will never again need to directly interact with your edge machines.  All future changes to your Edge Node software, will be handled fully automatically through Edge with the Watson IoT Platform.
 Once your Edge Nodes are connected to Watson IoT Platform, you can stream data to a wide variety of IBM Services (e.g., to permanently record your data, to perform various analytics, or to trigger rules you have set up to take actions when certain data is received or other events occur).
