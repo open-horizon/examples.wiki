@@ -20,7 +20,8 @@ Open-horizon is an open-source project and codebase for Edge compute delivery an
 
 
 ## Events
-### [NVIDIA-IBM Edge Webinar](Events)
+**[NVIDIA-IBM Edge Webinar](Events)**
+
 IBM's Edge solution was presented as part of NVIDIA's Developer webinar series, demonstrating how to develop and run Edge compute services, including Deep Learning workloads.  
 * Jan 24, 2018
 * 11:00am US Pacific time
