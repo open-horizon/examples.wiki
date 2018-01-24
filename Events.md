@@ -3,15 +3,17 @@
 ## NVIDIA Webinar — Develop and Deploy Deep Learning Services at the Edge with IBM
 
 IBM's Edge solution was presented as part of NVIDIA's Developer webinar series, demonstrating how to develop and run Edge compute services, including Deep Learning workloads.  
-with Chris Dye from IBM and Amit Goel from NVIDIA to learn how IBM’s new Edge Solution and Watson IoT platform enables you to securely and autonomously deploy deep learning services on an NVIDIA Jetson TX2. 
+  * Jan 24, 2018
+  * 11:00am US Pacific time
+
+with Chris Dye from IBM and Amit Goel from NVIDIA, IBM’s new Edge Solution and Watson IoT platform enables you to securely and autonomously deploy deep learning services on an NVIDIA Jetson TX2. 
 
 Learn how IBM’s Edge Solution leverages JetPack 3.2’s Docker support, and enables developers to easily build, test and deploy complex cognitive services with GPU access for vision audio inference, analytics and other deep learning services.
 
 Webinar content:
 
-* Enable custom Jetson TX2 deep learning services and multi-service patterns to be deployed over IBM's edge solution.
-* Demo AI and deep learning inference on a Jetson TX2, leveraging TensorFlow, OpenCV, Keras, TensorRT, Watson-Intu.
-* Manage and collect insights from multiple edge nodes using IBM’s Watson IoT platform and display aggregate statistics.
-* Jan 24, 2018
-* 11:00am US Pacific time
+  * Enable custom Jetson TX2 deep learning services and multi-service patterns to be deployed over IBM's edge solution.
+  * Demo AI and deep learning inference on a Jetson TX2, leveraging TensorFlow, OpenCV, Keras, TensorRT, Watson-Intu.
+  * Manage and collect insights from multiple edge nodes using IBM’s Watson IoT platform and display aggregate statistics.
+
 [Registration Link](http://info.nvidia.com/develop-and-deploy-deep-learning-services-at-the-edge-with-ibm-reg-page.html)
