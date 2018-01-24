@@ -13,21 +13,6 @@ The IBM Edge is based upon the open source Horizon project:
 
 There are therefore several references to Horizon, and the "hzn" Linux shell command in this document.
 
-
-
-
-
-
-
-# PLEASE NOTE:  The full version of the dev guide still needs to be (1) updated for the current code, and (2) migrated here from the current Google doc.  You can expect it to arrive here by January 23, 2018.
-
-
-
-
-
-
-
-
 IBM Edge simplifies and secures the global deployment and maintenance of software on IoT edge machines.  This document will guide you through the process of building IoT edge software into one or more appropriate Docker images, then configuring IBM Edge with Watson IoT to securely deploy and then fully manage the software on your IoT edge machines all over the world.  IoT software maintenance in IBM Edge with Watson IoT becomes fully automatic (zero-touch for your edge nodes), highly secure and easy to centrally control.
 
 ## Overview
@@ -38,11 +23,11 @@ In order to have IBM Edge with Watson IoT manage your edge machines you need to:
  a. Use any recent Linux distribution,
  a. Use any programming language and libraries,
 1. Push your container images to a Docker registry, cryptographically sign them, and publish them to the Horizon Exchange,
-1. Configure the Horizon package on your edge machines, and register each one specifying its Gateway Type (i.e., the software deployment Pattern it should run).
+1. Configure the Horizon package on your edge machines, and register each one specifying its Gateway Type (i.e., the software deployment Pattern it should run),
 
 The Watson IoT Agbots will then discover the IBM Edge Agents running on your Edge Nodes and collaborate with them to manage the secure global deployment of your code (and configuration) to all of your Edge Nodes.  You will never again need to directly interact with your edge machines.  All future changes to your Edge Node software, will be handled fully automatically through IBM Edge with the Watson IoT Platform.
 Once your Edge Nodes are connected to Watson IoT Platform, you can stream data to a wide variety of IBM Services (e.g., to permanently record your data, to perform various analytics, or to trigger rules you have set up to take actions when certain data is received or other events occur).
-Figure 1 below illustrates the steps to deploy software onto Edge Nodes using IBM Edge with Watson IoT Platform.  The dimmed portion on the right shows the steps for code updates.
+The figure below illustrates the steps to deploy software onto Edge Nodes using IBM Edge with Watson IoT Platform.  The dimmed portion on the right shows the steps for code updates.
 
 [[/images/IBM_Edge_Steps.png|IBM Edge Steps]]
 Figure 1: Steps for Edge Software Management in IBM Edge with Watson IoT Platform 
@@ -340,9 +325,130 @@ The set Horizon AgBots in the Watson IoT Platform for your deployment Pattern wi
 
 Now let’s set up one or more edge machines with the Horizon software, and register them for this Deployment Pattern, so you can see your edge software jump into action on these edge machines.
 
+## Step 3: Configure Your IoT Machines for Management by Horizon
 
+In order for your IoT edge machines to be managed by IBM Edge with Watson IoT, you must first install the Horizon+WIoTP software on them, then register the machine with the Horizon Exchange.
 
+### Installing the Horizon+WIoTP Software on Your  Edge Machine
 
+* Install a recent Debian Linux variant on your Edge Node (e.g., ubuntu 16.04, which is used for the instructions below)
+* Open a Linux shell on your Edge Node (e.g., on the console, or over ssh)
+* Configure the *apt* manager by adding the bluehorizon repo to /etc/apt/sources.list.d:
+```
+wget -qO - http://pkg.bluehorizon.network/bluehorizon.network-public.key | apt-key add -
+aptrepo=updates
+# aptrepo=testing    # or use this for the latest, development version
+cat <<EOF > /etc/apt/sources.list.d/bluehorizon.list
+deb [arch=$(dpkg --print-architecture)] http://pkg.bluehorizon.network/linux/ubuntu xenial-$aptrepo main
+deb-src [arch=$(dpkg --print-architecture)] http://pkg.bluehorizon.network/linux/ubuntu xenial-$aptrepo main
+EOF
+```
+* Also add the docker apt repo to ensure you are using a sufficiently recent docker version:
+```
+wget -qO- https://download.docker.com/linux/ubuntu/gpg| apt-key add - && add-apt-repository "deb [arch=$(dpkg --print-architecture)] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"
+```
+* Install the horizon packages (and optionally the mosquitto-clients package for testing):
+```
+apt update && apt install -y horizon-wiotp mosquitto-clients curl gettext
+```
+* Make sure the horizon package version is "2.13.14" or later.  Check the output of the previous command, or use dpkg to check this:
+```
+dpkg -l horizon
+```
+* Verify that Horizon has had time to come up and is "active" by running this command:
+```
+systemctl status horizon.service
+```
+The output of that command should contain a line similar to this one:
+```
+     Active: active (running) since Thu 2017-07-06 13:35:54 UTC; 36min ago
+```
+* If the horizon service is not active, or the version number is less than 2.13.4, please seek help before continuing.
 
+Now that the Horizon software is installed, you need to configure it for your deployment Pattern.  That involves installing your public key, and registering the node with the Horizon Exchange.
 
-And more to come soon....
+### Installing Your Public Key For Software Verification
+
+During the software development process you created a key pair to self-sign your software images.  Now the public key from that pair must be installed in the Horizon Agent on your IoT edge machines so it can verify your software images before they are installed.  If you did your development on this machine, and followed the instructions here, it is already installed in the Horizon Agent.  However, for all other Edge Nodes where you want this pattern to run, you will need to manually install your public key.
+
+Assuming you have your public key file (in pem format) in the current directory and it is named public.pem, you can use this command to install it:
+
+```
+	key import --public-key-file=public.pem
+```
+
+You may install any number of public keys into the Horizon Agent in this way.  They will permit the Horizon Agent to verify any software images signed with the corresponding private keys and allow them to be installed on this IoT edge machine.
+
+Now let's register your Edge Node...
+
+### Registering Your Horizon+WIoTP Edge Machine
+
+In order to register your edge machine with Horizon, you need to provide some information to the Horizon Exchange.  The Horizon Exchange facilitates discovery across the Horizon system, and enables private and secure peer-to-peer messaging between any two participants in the system.  Even the Horizon Exchange is not able to eavesdrop on the content of these messages.  The figure below illustrates the role of the Horizon Exchange:
+
+[[/images/Exchange.png|Horizon Exchange]]
+Figure 13: The Horizon Exchange enables discovery and secure private messaging 
+
+The wiotp_agent_setup program registers your node with the Horizon Exchange and configures the local Horizon Agent on your Edge Node for the deployment pattern you assign.  This includes providing values for configuration variables that are unique to this node.  The program requires your organization, your device type and your device ID to uniquely identify this specific Edge Node to the Horizon Exchange.  It also requires the device token credentials for this node.  Before running wiotp_agent_setup you need to collect these credentials and prepare the environment variable input values.
+
+Take a look at the template for environment variable input, in "/etc/wiotp-edge/hznEdgeCoreIoTInput.json.template".  The [Quick Start Dev Guide](https://github.com/open-horizon/examples/wiki/IBM-Edge-Quick-Start-Developer-Guide) populates this file with the shell environment variable values you set.  Prepare this file appropriately, then run wiotp_agent_setup, e.g.:
+
+```
+wiotp_agent_setup --org $WIOTP_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken "$WIOTP_GW_TOKEN" -cn $WIOTP_EDGE_MQTT_IP --cloudDisableCertCheck true
+```
+
+This program will execute the following steps:
+
+* Configure the WIoTP Edge Core IoT Workload
+* Generate edge-mqttbroker certificates
+* Register the node with the Horizon Exchange
+* Configure the Horizon Agent for the deployment pattern to this node (e.g., provide your input values)
+
+In the output of the above command, note the IP address of your machine, as shown below the heading, “Generating Edge internal certificates”.  You can use this IP address to test the iot-core software in the section that follows.
+
+If the above program is successful, you should soon be able to query the local Horizon Agent and see that it has been "configured":
+
+```
+hzn node list
+```
+
+Within a few seconds you will typically see in the "configstate" field, you should see a "state" field with the value "configured".  If it is not immediately set, wait a moment and try again.
+
+Soon the AgBots should discover your node and begin trying to engage in agreements.  You can interrogate the local Horizon Agent for this information using the command below:
+
+```
+hzn agreement list
+```
+
+If you have gone through the example code in the [Quick Start Dev Guide](https://github.com/open-horizon/examples/wiki/IBM-Edge-Quick-Start-Developer-Guide) you shoul;d soon see 2 agreements listed.  One will be for the core-iot system, and the other will be for the example code, "cpu2wiotp".
+
+After agreements have been finalized, you shoudl soon see containers being installed and run by docker.  You can check which containers are running, with:
+```
+	docker ps
+```
+
+Optionally, you may view the log output of the containers in syslog:
+```
+	cat /var/log/syslog
+```
+
+Note that after your IoT edge machine has been registered with Horizon you will never again need to go directly to this machine to configure anything, or manage software on the machine.  It and all other machines registered for the same Deployment Pattern around the globe will be fully managed by IBM Edge with Watson IoT.  Whenever the Deployment Pattern is changed, all of those edge machines will rapidly be brought into compliance with the new pattern (e.g., to run new software containers containing new versions of your software). 
+
+## Step 4: Verifying that your Edge Nodes are sending data to the Watson IoT Platform
+
+At this point you can return to the Watson IoT Platform web page for your organization to see the data being streamed from your Edge Nodes.  We have done this step previously when you manually ran the container in the host shell environment, but now they are being run by the Horizon Agent.
+
+As before, Tap Devices in the menu on the left, then select your device ID from the list, and then the "Recent Events" tab in the panel that appears for your device.
+
+# More to come...
+
+As this technology preview matures, this developer guide will grow.  Coming soon will be:
+
+* Watson IoT Platform Services
+  * configuring persistence (keep all data *forever* if you want)
+  * data analytics options
+  * setting up rules to run on the edge or in the cloud, triggering actions on events
+
+* Troubleshooting guide
+  * using the hzn command (try "hzn --help" or "hzn <subcommand> --help" for info in the meantime)
+  * directly using the REST APIs, with documentation for the REST APIs of the Horizon Exchange and the Horizon Agent (you can run hzn commands with "-v" in the meantime to see which REST APIs it uses, and their results)
+  * using docker commands to diagnose common issues (google for Docker info in the meantime)
