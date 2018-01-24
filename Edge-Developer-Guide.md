@@ -1,9 +1,9 @@
-# IBM Edge Developer Guide
+# Edge Developer Guide
 
 This Developer Guide provides a technically detailed description of the process for developing. testing and deploying user-developed code in the IBM Edge environment.
 
 Please note that a more concise "Quick Start Developer Guide" is available here:
-* [https://github.com/open-horizon/examples/wiki/IBM-Edge-Quick-Start-Developer-Guide](https://github.com/open-horizon/examples/wiki/IBM-Edge-Quick-Start-Developer-Guide)
+* [https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Developer-Guide](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Developer-Guide)
 
 Additional information is available, and questions may be asked, in our forum, at:
 * [https://discourse.bluehorizon.network/](https://discourse.bluehorizon.network/)
@@ -13,10 +13,10 @@ The IBM Edge is based upon the open source Horizon project:
 
 There are therefore several references to Horizon, and the "hzn" Linux shell command in this document.
 
-IBM Edge simplifies and secures the global deployment and maintenance of software on IoT edge machines.  This document will guide you through the process of building IoT edge software into one or more appropriate Docker images, then configuring IBM Edge with Watson IoT to securely deploy and then fully manage the software on your IoT edge machines all over the world.  IoT software maintenance in IBM Edge with Watson IoT becomes fully automatic (zero-touch for your edge nodes), highly secure and easy to centrally control.
+Edge simplifies and secures the global deployment and maintenance of software on IoT edge machines.  This document will guide you through the process of building IoT edge software into one or more appropriate Docker images, then configuring Edge with Watson IoT to securely deploy and then fully manage the software on your IoT edge machines all over the world.  IoT software maintenance in Edge with Watson IoT becomes fully automatic (zero-touch for your edge nodes), highly secure and easy to centrally control.
 
 ## Overview
-In order to have IBM Edge with Watson IoT manage your edge machines you need to:
+In order to have Edge with Watson IoT manage your edge machines you need to:
 
 1. Appropriately configure your organization in the Watson IoT Platform in the IBM cloud,
 1. Develop your code in Docker containers with nearly complete freedom:
@@ -25,12 +25,12 @@ In order to have IBM Edge with Watson IoT manage your edge machines you need to:
 1. Push your container images to a Docker registry, cryptographically sign them, and publish them to the Horizon Exchange,
 1. Configure the Horizon package on your edge machines, and register each one specifying its Gateway Type (i.e., the software deployment Pattern it should run),
 
-The Watson IoT Agbots will then discover the IBM Edge Agents running on your Edge Nodes and collaborate with them to manage the secure global deployment of your code (and configuration) to all of your Edge Nodes.  You will never again need to directly interact with your edge machines.  All future changes to your Edge Node software, will be handled fully automatically through IBM Edge with the Watson IoT Platform.
+The Watson IoT Agbots will then discover the Edge Agents running on your Edge Nodes and collaborate with them to manage the secure global deployment of your code (and configuration) to all of your Edge Nodes.  You will never again need to directly interact with your edge machines.  All future changes to your Edge Node software, will be handled fully automatically through Edge with the Watson IoT Platform.
 Once your Edge Nodes are connected to Watson IoT Platform, you can stream data to a wide variety of IBM Services (e.g., to permanently record your data, to perform various analytics, or to trigger rules you have set up to take actions when certain data is received or other events occur).
-The figure below illustrates the steps to deploy software onto Edge Nodes using IBM Edge with Watson IoT Platform.  The dimmed portion on the right shows the steps for code updates.
+The figure below illustrates the steps to deploy software onto Edge Nodes using Edge with Watson IoT Platform.  The dimmed portion on the right shows the steps for code updates.
 
-[[/images/IBM_Edge_Steps.png|IBM Edge Steps]]
-Figure 1: Steps for Edge Software Management in IBM Edge with Watson IoT Platform 
+[[/images/IBM_Edge_Steps.png|Edge Steps]]
+Figure 1: Steps for Edge Software Management in Edge with Watson IoT Platform 
 
 The remainder of this document will cover each of the above steps in more detail with a focus on conveying an understanding of how things work beneath the covers, and how to validate progress and diagnose the system state at each step. 
 
@@ -42,7 +42,7 @@ In this section you will:
 
 * Obtain an IBM Cloud account
 * Provision an Organization in Watson IoT Platform,
-* Define a Gateway Type as a logical representation of one of the varieties of Edge Node you want to manage with IBM Edge
+* Define a Gateway Type as a logical representation of one of the varieties of Edge Node you want to manage with IBM's edge system
 * Define a Gateway ID, which is a logical representation of one instance of a particular Gateway Type -- i.e., a logical representation for one physical Edge Node
 * Optionally you may wish to consider defining a Schema for any data you may be sending from your edge machines to Watson IoT Platform (this will enable a wide variety of IBM Watson, IBM Cloud and third party tools to be easily plugged in to your data stream -- this is described later, in Step 5).
 
@@ -61,7 +61,7 @@ Then select the “Internet of Things Platform” item in the panel that appears
 Figure 3: Finding your Organization ID.
 
 Note that you will require your Organization ID later in the process, so please note it now.
-Since the IBM Edge features in the Watson IoT Platform (i.e., “Edge Capabilities”) are a technology preview, you will need to turn on two switches on the Settings page in your dashboard.  The first of these is the “Experimental Features” switch as shown in the figure below:
+Since the Edge features in the Watson IoT Platform (i.e., “Edge Capabilities”) are a technology preview, you will need to turn on two switches on the Settings page in your dashboard.  The first of these is the “Experimental Features” switch as shown in the figure below:
 
 [[/images/Experimental_Features.png|Experimental Features]]
 Figure 4: Experimental Features Switch
@@ -110,7 +110,7 @@ And finally, create an API key to enable you to perform operations on the Watson
 * In the panel that appears, select “Standard Application” under “Select API Role(s)” (as shown in the figure below)
 * Record the API Key name, and its Authentication Token
 * (Note: don’t forget to record the Authentication token!  You cannot get it back once this screen is gone.)
-* Optionally, specify an expiry date for your API Key (but realize the IBM Edge will stop working on your Edge Node if your API key expires)
+* Optionally, specify an expiry date for your API Key (but realize the Edge software will stop working on your Edge Node if your API key expires)
 * Tap the “Generate” button to complete the process and create your API Key
 
 [[/images/API_Key.png|API Key]]
@@ -122,11 +122,11 @@ For more detailed information on working with the Watson IoT Platform web pages,
 
 ## Step 2. Developing Your IoT Edge Software for Horizon
 
-IBM Edge with Watson IoT supports Docker containers for IoT edge software deployment.  Typically development should occur on an edge machine of the type that will be deployed.
+Edge with Watson IoT supports Docker containers for IoT edge software deployment.  Typically development should occur on an edge machine of the type that will be deployed.
 
 Docker containers were selected for development because they are highly flexible.  Developers are able to code in almost any programming language or combination of languages as long as their code can be packaged as a Docker container.  To support smaller IoT edge machines and in general for speed of deployment and update, it is best if your IoT edge software is compiled (e.g., from Go, C++ or C), and packaged using a small Linux base distribution (e.g., BusyBox, Alpine, or another “lite” distro).  Note however that interpreted languages, with large language support systems and full size linux distros, are also supported as long as your IoT edge machines are able to run them.
 
-This section of the guide covers the creation and packaging of an example simple IoT edge program for IBM Edge with Watson IoT.  First, let’s look at the example code, to see how it will receive initial configuration and credentials, and how it will communicate back to the cloud.  Then we’ll look at packaging this code into a Docker container
+This section of the guide covers the creation and packaging of an example simple IoT edge program for Edge with Watson IoT.  First, let’s look at the example code, to see how it will receive initial configuration and credentials, and how it will communicate back to the cloud.  Then we’ll look at packaging this code into a Docker container
 
 ### An Example Program
 
@@ -141,10 +141,10 @@ You can find the example Microservice and the example Workload that uses it, her
 
 Clone this repository using HTTPS and explore the files to see the Horizon example code.  The “edge/services/cpu_percent” subdirectory contains a simple example Horizon Microservice that is used by the example Workload you will find in the “edge/wiotp/cpu2wiotp” subdirectory.  Both programs are very short scripts (less than 100 lines each) written in the Bourne shell language (the simpler predecessor of Bash).
 
-Note that this example code can be run directly in a host shell on your edge machine (if you manually set the required environment variables).  However, appropriate (very small) Dockerfiles are also provided for both ARM (32 bit and 64 bit) hardware and x86 hardware to enable this example code to be run in Docker containers (as is ultimately required for every Horizon Microservice and Workload).  A typical development workflow for Horizon Microservice and Workload containers is to begin by developing and validating your code locally in a host shell without containers, then when ready, packaging the code into containers and manually deploying and testing the containers locally, then re-validating them on a controlled set of nodes deployed through IBM Edge with Watson IoT Platform, then finally deploying everything globally.  This typical development workflow is illustrated in the figure below:
+Note that this example code can be run directly in a host shell on your edge machine (if you manually set the required environment variables).  However, appropriate (very small) Dockerfiles are also provided for both ARM (32 bit and 64 bit) hardware and x86 hardware to enable this example code to be run in Docker containers (as is ultimately required for every Horizon Microservice and Workload).  A typical development workflow for Horizon Microservice and Workload containers is to begin by developing and validating your code locally in a host shell without containers, then when ready, packaging the code into containers and manually deploying and testing the containers locally, then re-validating them on a controlled set of nodes deployed through Edge with Watson IoT Platform, then finally deploying everything globally.  This typical development workflow is illustrated in the figure below:
 
 [[/images/Typical_Workflow.png|Typical Workflow]]
-Figure 8: Development Workflow in IBM Edge with Watson IoT
+Figure 8: Development Workflow in Edge with Watson IoT
 
 ### Microservices and Workloads
 
@@ -153,7 +153,7 @@ The main program in the example described above is called a Horizon Workload, an
 How are Microservices and Workloads different?  Unlike Workloads, Microservices are permitted to run in Docker “privileged” mode on the IoT edge machines, and to directly communicate with hardware attached to the IoT edge machines. They should be written in a reusable way, because they are typically used by multiple workloads.  Normally Microservices do not communicate outside of the edge machine where they run.  In contrast, Workloads are prevented from performing privileged OS operations and from directly accessing any hardware.  Workloads are further constrained to enable access only to those Microservices that were specified as dependencies in the associated Workload Definition File (described later in this section) by using a Docker private network to enclose them.  The figure below illustrates the constraints on Microservices and Workloads.
 
 [[/images/MS_WL_IoT_Core.png|Microservices Workloads and IoT Core]]
-Figure 9: Microservices, Workloads, and the IoT Core in IBM Edge with Watson IoT Platform
+Figure 9: Microservices, Workloads, and the IoT Core in Edge with Watson IoT Platform
 
 Horizon may offer both IBM and third party Microservices.  The catalog of available Microservices may be viewed here:
 	[https://staging.bluehorizon.network/microservices/index](https://staging.bluehorizon.network/microservices/index)
@@ -219,7 +219,7 @@ Once you are ready with the appropriate variables defined in the environment, ru
 [[/images/Data_Received.png|Data Being Received]]
 Figure 10: Observing data flowing from the Edge Node to the Watson IoT Platform
 
-The steps above have shown how to build Microservice and Workload containers for Horizon and test them by manually running them in a Docker virtual private network on your edge machine.  When you are satisfied that this is all running as expected, you can proceed to make your containers available to Horizon for deployment as shown in the next sections.  In order to do that, you will need to cryptographically sign the Microservice and Workload containers, and publish them so IBM Edge will be able to deploy them.
+The steps above have shown how to build Microservice and Workload containers for Horizon and test them by manually running them in a Docker virtual private network on your edge machine.  When you are satisfied that this is all running as expected, you can proceed to make your containers available to Horizon for deployment as shown in the next sections.  In order to do that, you will need to cryptographically sign the Microservice and Workload containers, and publish them so Edge will be able to deploy them.
 
 If you are comfortable making your container publicly available, then you could push it up to the Docker Hub public registry, under your user name in the Docker Hub.  For example, to build the example Microservice for the Docker Hub, and publish it, you could follow these steps:
 
@@ -240,7 +240,7 @@ Detailed information about your microservices, workloads, and associated deploym
 1. A Workload definition file for each workload, which provides metadata like the docker image names, versions, architecture, and signatures. It also specifies the set of microservices the workload containers depend upon.  This definition will be stored in the Horizon Exchange. (Again, the actual Docker container images will be stored on the Horizon image server.)
 1. A Deployment Pattern file which identifies the complete set of software that is to be run on any edge machine registered for this pattern.  It specifies the set of workloads to be deployed together onto each edge machine, together with any configuration details and and version policies for that software.  This definition will also be stored in the Horizon Exchange.  In the Watson IoT Platform version of Horizon, a core-iot pattern is always used and your workloads are inserted into that pattern instead of creating a pattern of your own.
 
-The 3 files described above link to each other virtually as shown in the figure below.  Notice that the pattern definition file references one or more workload definition files, and each workload definition file references one or more microservice definition files (shown with blue arrows in the diagram).  In turn, the microservice and workload definition files each reference their entries in the docker container registry (shown with purple arrows in the diagram).  Together all of this information forms an edge software Deployment Pattern in IBM Edge with Watson IoT Platform:
+The 3 files described above link to each other virtually as shown in the figure below.  Notice that the pattern definition file references one or more workload definition files, and each workload definition file references one or more microservice definition files (shown with blue arrows in the diagram).  In turn, the microservice and workload definition files each reference their entries in the docker container registry (shown with purple arrows in the diagram).  Together all of this information forms an edge software Deployment Pattern in Edge with Watson IoT Platform:
 
 [[/images/Linked_Definitions.png|Linked Definitions]]
 Figure 11: Microservice, Workload and Pattern files together create a Deployment Pattern. 
@@ -289,7 +289,7 @@ Before you continue to the next step you must prepare your Microservice definiti
 
 ### Signing and Publishing
 
-IBM Edge with Watson IoT Platform requires any Docker container images destined for edge nodes to be cryptographically signed.  Developers may self-sign their images by following the steps in this section.
+Edge with Watson IoT Platform requires any Docker container images destined for edge nodes to be cryptographically signed.  Developers may self-sign their images by following the steps in this section.
 
 #### Creating a Self-Signed Certificate To Use With Horizon
 
@@ -327,7 +327,7 @@ Now let’s set up one or more edge machines with the Horizon software, and regi
 
 ## Step 3: Configure Your IoT Machines for Management by Horizon
 
-In order for your IoT edge machines to be managed by IBM Edge with Watson IoT, you must first install the Horizon+WIoTP software on them, then register the machine with the Horizon Exchange.
+In order for your IoT edge machines to be managed by Edge with Watson IoT, you must first install the Horizon+WIoTP software on them, then register the machine with the Horizon Exchange.
 
 ### Installing the Horizon+WIoTP Software on Your  Edge Machine
 
@@ -431,7 +431,7 @@ Optionally, you may view the log output of the containers in syslog:
 	cat /var/log/syslog
 ```
 
-Note that after your IoT edge machine has been registered with Horizon you will never again need to go directly to this machine to configure anything, or manage software on the machine.  It and all other machines registered for the same Deployment Pattern around the globe will be fully managed by IBM Edge with Watson IoT.  Whenever the Deployment Pattern is changed, all of those edge machines will rapidly be brought into compliance with the new pattern (e.g., to run new software containers containing new versions of your software). 
+Note that after your IoT edge machine has been registered with Horizon you will never again need to go directly to this machine to configure anything, or manage software on the machine.  It and all other machines registered for the same Deployment Pattern around the globe will be fully managed by the edge system with Watson IoT.  Whenever the Deployment Pattern is changed, all of those edge machines will rapidly be brought into compliance with the new pattern (e.g., to run new software containers containing new versions of your software). 
 
 ## Step 4: Verifying that your Edge Nodes are sending data to the Watson IoT Platform
 
