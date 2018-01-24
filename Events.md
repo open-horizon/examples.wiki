@@ -16,4 +16,4 @@ Webinar content:
   * Demo AI and deep learning inference on a Jetson TX2, leveraging TensorFlow, OpenCV, Keras, TensorRT, Watson-Intu.
   * Manage and collect insights from multiple edge nodes using IBM’s Watson IoT platform and display aggregate statistics.
 
-[Registration Link](http://info.nvidia.com/develop-and-deploy-deep-learning-services-at-the-edge-with-ibm-reg-page.html)
+[NVIDIA Forum Link](https://devtalk.nvidia.com/default/topic/1028658/-nvidia-webinar-mdash-develop-and-deploy-deep-learning-services-at-the-edge-with-ibm/)
