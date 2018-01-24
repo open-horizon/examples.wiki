@@ -302,12 +302,43 @@ Figure 12: How Microservice, Workload and Pattern files contribute to the proces
 
 Before you continue to the next step you must prepare your Microservice definition, Workload definition and Pattern definition files ready (perhaps using the templates provided with the example code, and populating them with your environment variables using envsubst as is done in the [Quick Start Dev Guide](https://github.com/open-horizon/examples/wiki/IBM-Edge-Quick-Start-Developer-Guide)).  Once they are ready, you will need to get these files cryptographically signed and deployed by Horizon, as described in the next section.
 
+### Signing and Publishing
 
+IBM Edge with Watson IoT Platform requires any Docker container images destined for edge nodes to be cryptographically signed.  Developers may self-sign their images by following the steps in this section.
 
+#### Creating a Self-Signed Certificate To Use With Horizon
 
+Begin by creating an appropriate asymmetric cryptographic key pair, e.g.:
 
+`hzn key create ‘Your Company’ 'your.email@yourcompany.com' -i`
 
+The generated key pair (named, ...-private.key, and ...-public.pem) will be saved in the current working directory.  Retain and secure these files!  Note that the trailing -i in the hzn key create command above causes the generated public key to also be automatically imported into the local Horizon Agent so it can verify any container images you sign with the private key.  In fact, your public key must be installed on every one of your edge nodes so their Horizon Agents can verify your software images before they are installed.
 
+Follow the Quickstart Dev Guide to sign and publish your Microservice and Workload:
+
+* [Signing and publish your Microservice](https://github.com/open-horizon/examples/wiki/IBM-Edge-Quick-Start-Developer-Guide#microservices-optional)
+* [Signing and publish your Workload](https://github.com/open-horizon/examples/wiki/IBM-Edge-Quick-Start-Developer-Guide#workload-required)
+
+And finally,
+
+* [Insert your workload into the core-iot Pattern](https://github.com/open-horizon/examples/wiki/IBM-Edge-Quick-Start-Developer-Guide#set-up-the-deployment-pattern-for-your-code)
+
+### Horizon AgBots will now Manage the Edge Nodes assigned to this Pattern
+
+In order to manage all of the machines identified to run a particular Deployment Pattern, Horizon AgBots will be provisioned and configured by the Watson IoT Platform for that Deployment Pattern.  Once provisioned, the AgBots will continuously search for new machines of your defined Type and will add them to your managed set.  For all members of this set, the AgBot will securely manage the software on the machine to bring it into compliance with your ever-changing software policies for the Type.  This zero-touch Edge Node management will involve:
+
+* Delivering one or more Docker containers to the machines,
+* Validating the signatures of these containers,
+* Configuring and launching any prerequisite Microservices (in a constrained sandbox enabling appropriate hardware and OS services access with appropriate configuration and credentials in their environment), then
+* Configuring and running the Workload containers (in a constrained sandbox enabling access to the appropriate Microservices, and with appropriate configuration and credentials in its environment),
+* Ongoing monitoring of the Workload or Microservice for compliance, and
+* Fully automated software updates whenever new workloads are signed, published and inserted.
+
+Now that you have created, tested, pushed, signed and published your Microservice and Workload definitions, and associated AgBot Pattern, and the AGBots have come to life, all you need to do now is install the Horizon software on some Edge Nodes, and assign this deployment pattern to them.  Once that is done, you won't need to touch these Edge Nodes again.
+
+The set Horizon AgBots in the Watson IoT Platform for your deployment Pattern will begin polling the Horizon Exchange to discover any Edge Nodes that register themselves for your Deployment Pattern.  Whenever such a machine is discovered, an AgBot will reach out to the Horizon Agent running on that node and propose an agreement to collaborate.  If the Horizon Agent accepts that agreement then the AgBot and the Agent will cooperate to manage your Deployment Pattern on that machine.
+
+Now let’s set up one or more edge machines with the Horizon software, and register them for this Deployment Pattern, so you can see your edge software jump into action on these edge machines.
 
 
 
