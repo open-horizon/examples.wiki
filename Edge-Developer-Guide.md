@@ -419,7 +419,7 @@ Soon the AgBots should discover your node and begin trying to engage in agreemen
 hzn agreement list
 ```
 
-If you have gone through the example code in the [Quick Start Dev Guide](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Developer-Guide) you shoul;d soon see 2 agreements listed.  One will be for the core-iot system, and the other will be for the example code, "cpu2wiotp".
+If you have gone through the example code in the [Quick Start Dev Guide](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Developer-Guide) you should soon see 2 agreements listed.  One will be for the core-iot system, and the other will be for the example code, "cpu2wiotp".
 
 After agreements have been finalized, you shoudl soon see containers being installed and run by docker.  You can check which containers are running, with:
 ```
