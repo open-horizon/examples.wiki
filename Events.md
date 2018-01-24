@@ -6,7 +6,7 @@ IBM's Edge solution was presented as part of NVIDIA's Developer webinar series, 
   * Jan 24, 2018
   * 11:00am US Pacific time
 
-with Chris Dye from IBM and Amit Goel from NVIDIA, IBM’s new Edge Solution and Watson IoT platform enables you to securely and autonomously deploy deep learning services on an NVIDIA Jetson TX2. 
+with Chris Dye from IBM and Amit Goel from NVIDIA, IBM’s new Edge solution and Watson IoT platform enables you to securely and autonomously deploy deep learning services on an NVIDIA Jetson TX2. 
 
 Learn how IBM’s Edge Solution leverages JetPack 3.2’s Docker support, and enables developers to easily build, test and deploy complex cognitive services with GPU access for vision audio inference, analytics and other deep learning services.
 
