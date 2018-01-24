@@ -1,6 +1,6 @@
 Welcome to the open-horizon examples wiki. 
 
-This wiki is a central resource for getting started with IBM's Edge solution.  You'll find more information at the links below about edge compute, registration on the IBM Edge system, and custom service development.
+This wiki is a central resource for getting started with IBM's edge solution.  You'll find more information at the links below about Edge compute, registration on the Edge system, and custom service development.
 
 ## Getting Started
 * **What is open-horizon?**
@@ -8,8 +8,8 @@ This wiki is a central resource for getting started with IBM's Edge solution.  Y
 Open-horizon is an open-source project and codebase for Edge compute delivery and autonomous, no-ops deployment.  The original experimental project, [BlueHorizon](https://bluehorizon.network/) pages will provide an [introduction](https://bluehorizon.network/documentation/introduction) to the emerging Edge compute paradigm, and to the design of the system. 
 * **Examples** are given in this repository, along with a quick start guide and detailed developer guide. 
   * [CPU Load Microservice](https://github.com/open-horizon/examples/tree/master/edge/services/cpu_percent) / [CPU Load to Watson IoT Platform](https://github.com/open-horizon/examples/tree/master/edge/wiotp/cpu2wiotp)
-  * [IBM Edge Quick Start Developer Guide](IBM-Edge-Quick-Start-Developer-Guide)
-  * [IBM Edge Developer Guide](IBM-Edge-Developer-Guide)
+  * [Edge Quick Start Developer Guide](Edge-Quick-Start-Developer-Guide)
+  * [Edge Developer Guide](Edge-Developer-Guide)
 
 
 ## Deep Learning and AI-related Resources
@@ -22,12 +22,12 @@ Open-horizon is an open-source project and codebase for Edge compute delivery an
 ## Events
 **[NVIDIA-IBM Edge Webinar](Events)**
 
-IBM's Edge solution was presented as part of NVIDIA's Developer webinar series, demonstrating how to develop and run Edge compute services, including Deep Learning workloads.  
+IBM's edge solution was presented as part of NVIDIA's Developer webinar series, demonstrating how to develop and run Edge compute services, including Deep Learning workloads.  
 * Jan 24, 2018
 * 11:00am US Pacific time
 [Registration Link](http://info.nvidia.com/develop-and-deploy-deep-learning-services-at-the-edge-with-ibm-reg-page.html)
 
 
 ## Troubleshooting
-* [Known issues](https://github.com/open-horizon/examples/wiki/Known-Issues-With-IBM-Edge-and-IoT-Core-Components) wiki page
+* [Known issues](https://github.com/open-horizon/examples/wiki/Known-Issues-With-Edge-and-IoT-Core-Components) wiki page
 * Support Forum: [Discourse](https://discourse.bluehorizon.network/)
