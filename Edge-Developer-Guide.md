@@ -20,8 +20,10 @@ In order to have Edge with Watson IoT manage your edge machines you need to:
 
 1. Appropriately configure your organization in the Watson IoT Platform in the IBM cloud,
 1. Develop your code in Docker containers with nearly complete freedom:
+
  a. Use any recent Linux distribution,
  a. Use any programming language and libraries,
+
 1. Push your container images to a Docker registry, cryptographically sign them, and publish them to the Horizon Exchange,
 1. Configure the Horizon package on your edge machines, and register each one specifying its Gateway Type (i.e., the software deployment Pattern it should run),
 
