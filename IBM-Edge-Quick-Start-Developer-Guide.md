@@ -163,8 +163,6 @@ cd ~
 git clone https://github.com/open-horizon/examples.git
 cd ~/examples/edge/services/cpu_percent
 VERSION=$CPU_VERSION make          # build the CPU microservice
-VERSION=$CPU_VERSION make run      # (optionally) run the CPU microservice
-VERSION=$CPU_VERSION make check    # (optionally) verify that the (running) microservice is working
 cd ~/examples/edge/wiotp/cpu2wiotp
 VERSION=$CPU2WIOTP_VERSION make          # build the example workload
 ```
