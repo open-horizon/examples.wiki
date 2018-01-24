@@ -14,9 +14,9 @@ Open-horizon is an open-source project and codebase for Edge compute delivery an
 
 ## Deep Learning and AI-related Resources
 * NVIDIA Jetson TX1/2: 
-  * open-horizon's [cogwerx-jetson-tx2](https://github.com/open-horizon/cogwerx-jetson-tx2/wiki) github repository with code examples, Docker container builds for Yolo, Caffe, OpenCV, NVIDIA DIGITS, TensorRT
+  * [cogwerx-jetson-tx2](https://github.com/open-horizon/cogwerx-jetson-tx2/wiki): open-horizon's github repository with code examples, Docker container builds for Yolo, Caffe, OpenCV, NVIDIA DIGITS, TensorRT
   * [Face-classification-tx2](https://github.com/open-horizon/cogwerx-face-classification-tx2): a Tensorflow / Keras based CNN model, from [oarriaga's open source codebase](https://github.com/oarriaga/face_classification), packaged in Docker for TX2
-  * [self-jetsontx2](https://github.com/open-horizon/self-jetsontx2) Intu (Self): IBM Watson-Intu's open-source AI Middleware project, ["Self"](https://github.com/watson-intu/self). A Cognitive Middleware solution for tying together edge and cloud-based services.  Read up on Self and Embodiment [here](https://ibm.box.com/v/IBMWatson-Intu-Self-Embodiment).
+  * [self-jetsontx2](https://github.com/open-horizon/self-jetsontx2): IBM Watson-Intu's open-source AI Middleware project, ["Self"](https://github.com/watson-intu/self). A Cognitive Middleware solution for tying together edge and cloud-based services.  Read up on Self and Embodiment [here](https://ibm.box.com/v/IBMWatson-Intu-Self-Embodiment).
 
 
 ## Events
