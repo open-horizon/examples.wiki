@@ -180,6 +180,132 @@ In addition, IoT edge software developers may create their own Microservices (in
 The example Microservice and Workload described above are both written in the Bourne shell language, so they require very little language support, but they do require some other support software to be installed.  The simple Dockerfiles provided can be used to package this program for either x86 or ARM hosts together with a small Linux distro (alpine) and MQTT client software (which is used to communicate with Watson IoT Platform).
 Makefiles are also provided for the example Workload and the example Microservice.  To run the example, you will begin by starting up the Microservice, then verifying that it is running, then setting up your Watson IoT Platform credentials in the shell environment, then finally starting up the Workload.  A step-by-step walkthrough of this process is provided below.
 
+### Building and Running the Example Program
+
+Begin by cloning the example repository:
+
+```
+$ git clone https://github.com/open-horizon/examples.git
+```
+
+To build and run the example code outside of Horizon, you will first need to manually start the prerequisite Microservice (if “make” is not provided in your distribution you will need to install it):
+
+```
+$ cd examples/edge/services/cpu_percent
+$ make
+```
+
+These commands will build the Microservice docker container.  Now verify that the microservice is working correctly by running it, and using its service:
+
+```
+$ make run
+$ make check
+```
+
+The last command above will invoke the microservice’s REST API and display the results.  Note that the “check” target requires the commonly available “curl” and “jq” utilities (if these are not provided in your distribution you will want to install them).  This “make check” test can also be done from within the “workload” directory.  Running “make check” should produce output similar to this:
+
+```
+curl -s localhost:8347/v1/cpu | jq
+{
+  "cpu": 10
+}
+```
+
+This code simply connects to host port 8347, and requests (using an HTTP GET request) the URI “/v1/cpu” which returns a simple JSON structure containing the current CPU load percentage of the local host.  You may wish to examine the very small “service.sh” program that provides this REST service and the even smaller start.sh that forks off an instance of service.sh each time it receives a connection on its service port.
+
+Now let’s move on to set up and run the example Workload code that sends data to Watson IoT Platform.
+Begin by setting up the environment variables (containing your Watson IoT Platform credentials) that the workload will require.  Normally these variables will be set by the local Horizon Agent when it starts your workload container, but for development you will need to set these manually.  This workload requires these environment variables to be set appropriately:
+
+```
+WIOTP_ORG_ID
+WIOTP_API_KEY
+WIOTP_API_TOKEN
+WIOTP_DEVICE_TYPE
+WIOTP_GW_TOKEN
+HZN_DEVICE_ID
+```
+
+Once these environment variables are appropriately configured, go into the “workload” directory and type “make” to build and run the workload Docker container.  Once the workload container has started, you should be able to go to your organization’s page in the Watson IoT Platform, under the Devices tab, open this specific Device ID, and observe connections being made by your edge machine, and watch the data it is sending being received.
+
+Note also that you must have previously defined the specified WIOTP_API_KEY (and its WIOTP_API_TOKEN), the WIOTP_DEVICE_TYPE, and its HZN_DEVICE_ID instance (and its WIOTP_GW_TOKEN) in Watson IoT Platform.  COde could be written to use the Watson IoT Platform REST APIs to create these things programmatically, but this example code does not do that.
+ 
+Once you are ready with the appropriate variables defined in the environment, running "make" in the examples/edge/wiotp/cpu2wiotp directory will build the Workload docker container.  Once the workload is built, you can run it with "make run".  Once it is running, login to your Watson IoT Platform organization, click on Devices on the left panel, and click on the corresponding device instance in the list.  Then tap on the "Recent Events” tab where you should see some CPU load percentage values being sent from your device, similar to what is shown in the figure below.  Use the other tabs to explore the other information available for your device.
+
+[[/images/Data_Received.png|Data Being Received]]
+Figure 10: Observing data flowing from the Edge Node to the Watson IoT Platform
+
+The steps above have shown how to build Microservice and Workload containers for Horizon and test them by manually running them in a Docker virtual private network on your edge machine.  When you are satisfied that this is all running as expected, you can proceed to make your containers available to Horizon for deployment as shown in the next sections.  In order to do that, you will need to cryptographically sign the Microservice and Workload containers, and publish them so IBM Edge will be able to deploy them.
+
+If you are comfortable making your container publicly available, then you could push it up to the Docker Hub public registry, under your user name in the Docker Hub.  For example, to build the example Microservice for the Docker Hub, and publish it, you could follow these steps:
+
+```
+docker login --username=yourname
+docker build -t yourname/cpu:1.3.0 -f ./Dockerfile.arm .
+docker push yourname/cpu:1.3.0
+```
+
+Once your containers are pushed, it's time to cryptographically sign them, and publish them to the Exchange.
+
+### Signing and Deploying the Microservice and Workload Docker Images
+
+The docker images that are deployed via Horizon must be cryptographically signed before being uploaded to the Horizon image server. The pattern files that tell Horizon what containers should be run on which edge nodes include the signatures of these docker images, such that when an edge node downloads the images, it can verify that it is the correct image and has not been tampered with.  Similarly, the configuration data embedded in the Deployment Pattern for your Microservices and Workloads must be signed to also safeguard that from tampering.
+Detailed information about your microservices, workloads, and associated deployment policies is stored in 3 definition files in Horizon:
+
+1. A Microservice definition file for each microservice, which provides metadata like the docker image names, versions, architecture, and signatures. This will be stored in the Horizon Exchange. (The actual Docker container images will be stored on the Horizon image server.)
+1. A Workload definition file for each workload, which provides metadata like the docker image names, versions, architecture, and signatures. It also specifies the set of microservices the workload containers depend upon.  This definition will be stored in the Horizon Exchange. (Again, the actual Docker container images will be stored on the Horizon image server.)
+1. A Deployment Pattern file which identifies the complete set of software that is to be run on any edge machine registered for this pattern.  It specifies the set of workloads to be deployed together onto each edge machine, together with any configuration details and and version policies for that software.  This definition will also be stored in the Horizon Exchange.  In the Watson IoT Platform version of Horizon, a core-iot pattern is always used and your workloads are inserted into that pattern instead of creating a pattern of your own.
+
+The 3 files described above link to each other virtually as shown in the figure below.  Notice that the pattern definition file references one or more workload definition files, and each workload definition file references one or more microservice definition files (shown with blue arrows in the diagram).  In turn, the microservice and workload definition files each reference their entries in the docker container registry (shown with purple arrows in the diagram).  Together all of this information forms an edge software Deployment Pattern in IBM Edge with Watson IoT Platform:
+
+[[/images/Linked_Definitions.png|Linked Definitions]]
+Figure 11: Microservice, Workload and Pattern files together create a Deployment Pattern. 
+
+Let's take a detailed look at how to create and sign each of these three definition files, beginning at the lowest level with the definition file for a microservice:
+
+### Microservice Definition File
+
+The example code provides a template for Microservice definition file (in the required JSON format) in “examples/edge/services/cpu_percent/horizon/cpu-template.json“.  This example is used to create the deployment for the example CPU percentage REST microservice used in the [https://github.com/open-horizon/examples/wiki/IBM-Edge-Quick-Start-Developer-Guide](https://github.com/open-horizon/examples/wiki/IBM-Edge-Quick-Start-Developer-Guide).  This deployment configures a "single" shareable instance of the service, allowing all workloads to use it simultaneously; it performs nothing privileged, requires no hardware device access (matchHardware), and needs no userInput during device registration so its definition here is quite simple.  It specifies the specRef URL, version and architecture (arch) to uniquely identify the microservice, and states where its container image(s) may be found for downloading (the public Docker Hub in this case).  The deployment fields in the workloads list specifies Docker registry details for the required container images -- just one in this example -- and any special docker run command line options it requires (see https://github.com/open-horizon/anax/blob/master/doc/deployment_string.md for more details on how to use the deployment string).  This definition file also provides a human-readable label and description for the microservice.
+
+Note that the cryptographic deployment_signature and "torrent" details are empty.  These will be filled-in during the process of signing and deploying the microservice using the "hzn publish microservice" command (see an example of its use in the QUick Start Dev Guide: [https://github.com/open-horizon/examples/wiki/IBM-Edge-Quick-Start-Developer-Guide](https://github.com/open-horizon/examples/wiki/IBM-Edge-Quick-Start-Developer-Guide)).
+
+Now let's take a look at the analogous definition file for workloads...
+
+### Workload Definition File
+
+The example code also provides a template for a minimal workload definition file (in the required JSON format) in “examples/edge/wiotp/cpu2wiotp/horizon/cpu2wiotp-template.json“.  This example workload definition file is a little more complicated than the microservice definition.  Since it reads from the example CPU percentage microservice, and sends that data onward to the Watson IoT Platform this container needs to indicate its dependency on the CPU microservice, and it must be configured with Watson IoT Platform credentials to enable it to communicate outward.
+
+The workload definition file specifies the software images required to perform the Workload function, any dependencies that code has on Microservices, and any configuration variables that it requires in its process environment at startup.  It specifies a workloadUrl, version and architecture (arch) to uniquely identify the workload, and states where the Workload's container image(s) may be found for downloading (the deployment fields in the workloads list specify Docker registry details for these images).  The workload definition file also provides a human-readable label and description for the workload.
+
+The prerequisite microservices this workload uses are specified in the apiSpec list.  In this example the workload is dependent only upon the CPU microservice, so its specRef, version and arch (as specified in the microservice definition file above) are stated here to uniquely identify that specific microservice dependency.
+The userInput section specifies adjustable process environment variable names (and optionally a defaultValue) that may be configured individually for each IoT edge machine registered to run it.  These adjustable values must be provided at the IoT edge machine when it registers itself with Horizon (unless a non-empty default value was provided).  The environment section of the deployment string may also hard-code other environment variable names and values (these will necessarily be the same for all machines using this Workload definition file).  The Pattern file described later in this document may provide another set of hard-coded environment variable values, and it may also override some or all of the hard-coded values in the Workload definition.  The Pattern Definition File section of this document, below, has a diagram that shows how all of these various environment variable configurations come together to establish an appropriate process environment for each of your Docker containers. 
+
+Note that this example is just a simple workload definition file, for the example code described earlier in this document.  Much more complex requirements can be handled by adding more data to the definition file.
+ 
+While the Microservice and Workload definition files define software images and specify their runtime dependencies, the Pattern definition file ties one or more groups of them together into a complete Deployment Pattern that can be securely and automatically deployed onto all registered devices of the specified type.  
+
+Let's take a look now at how to create a pattern definition file for the example code...
+
+### Pattern Definition File
+
+The example code also provides a template for a minimal workload insertion segment to be used with a pattern definition file (in the required JSON format) in “examples/edge/wiotp/cpu2wiotp/horizon/pattern/insert-cpu2wiotp-template.json“.  This example enables the example workload to be inserted into the base core-iot pattern and provides configuration arguments it requires.
+
+The Pattern file primarily identifies the set of unique workload definitions (each defined by the triple of: workloadUrl, version and arch) that will be run for this pattern and any configuration variables that are common to all Edge Nodes where this pattern is deployed.  Since each Workload definition identified its Microservice dependencies, the microservice information is not restated here.
+
+Like the Workload definition file, this insertion into the Pattern file also allows you to specify hard-coded environment variable values that will be the same for all machines registered to run this Deployment Pattern (in this example, they are: 
+
+
+
+
+
+WIOTP_DOMAIN=${WIOTP_TEST_ENV2}internetofthings.ibmcloud.com\",\"WIOTP_EDGE_MQTT_IP=${WIOTP_EDGE_MQTT_IP}\",\"VERBOSE=1
+
+
+
+
+WIOTP_DOMAIN, WIOTP_ORG_ID, and WIOTP_DEVICE_TYPE).  Of course you will need to change these values to reflect your Watson IoT Platform details.
+
+These hard-coded variable values, and the hard-coded values in the Workload definition file, and the values set at the IoT edge machine at registration time (for those adjustable variables specified in the userInput section in the Workload definition file) will be used to pass appropriate Watson IoT Platform details down to each of your running Workload containers on the IoT edge machines.
+Figure 5 below summarizes all of the ways you can configure the process environment variables for a Horizon Microservice or workload using the 3 different definition files:
 
 
 
