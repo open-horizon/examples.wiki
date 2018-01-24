@@ -136,7 +136,7 @@ This example Horizon program illustrates how your IoT edge software will:
 
 * Receive configuration from the process environment (e.g., Watson IoT configuration and credentials)
 * Optionally collect data from a local hardware device on the IoT edge machine (e.g., from one or more local Microservice processes which may be provided by IBM or another vendor, or you may write your own), and
-* Optionally publish that data to the Watson IoT Platform in the IBM Cloud or subscribe to an MQTT broken to receive instructions from the Watson IoT Platform
+* Optionally publish that data to the Watson IoT Platform in the IBM Cloud or subscribe to an MQTT broker to receive instructions from the Watson IoT Platform
   
 You can find the example Microservice and the example Workload that uses it, here:
 	[https://github.com/open-horizon/examples](https://github.com/open-horizon/examples)
