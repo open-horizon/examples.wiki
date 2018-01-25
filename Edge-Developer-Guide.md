@@ -474,12 +474,18 @@ At this point you can return to the Watson IoT Platform web page for your organi
 
 As before, Tap Devices in the menu on the left, then select your device ID from the list, and then the "Recent Events" tab in the panel that appears for your device.
 
-# Configuring more Edge Nodes to run this software deployment Pattern
+# Configuring more Edge Nodes to run your Pattern
 
-* more
-* to
-* come
-* here
+The process above had you register your development machine as a Horizon Edge Node, with an "empty" pattern containing only the Watson IoT Platform's "core-iot" containers.  Then after developing the example code, and inserting it into this pattern, you had to re-register your Edge Node to pick up the modified pattern.  This is not the typical workflow for Edge Node deployment.  This workflow was used here to help you more completely understand what is going on, and so that you could verify the various software components in isolation as much as possible as you went through the process.
+
+The more typical workflow for running your software deployment Pattern on other nodes is detailed below.  You can use this workflow on other Edge Nodes after you have done all the development work and after your deployment Pattern and all of its associated Microservices and Workloads have been appropriately pushed, signed and published.  This workflow is much simpler and involves only these steps on each Edge Node:
+
+1. Installing the debian-based Linux operating system of your choice
+1. Installing the Horizon packages
+1. Importing your public key (so the Horizon Agent can verify everything you have signed) using "hzn key import ..."
+1. Setting up the input json file appropriately with any individualized configuration for your deployment Pattern for this specific Edge Node (i.e., the /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template file)
+1. Registering the Edge Node and assigning this Pattern the "wiotp_agent_setup" program
+1. And, for now (but this step will soon be unnecessary) enabling your device to communicate with the local MQTT broker, using "wiotp_gwrlac_grp_add_device".
 
 # Software Upgrade
 
