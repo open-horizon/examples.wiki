@@ -285,12 +285,12 @@ The process above had you register your development machine as a Horizon Edge No
 
 Now let's look at the more typical workflow for setting up your software deployment Pattern on *other* nodes after you have done all the development work and deployment Pattern and all of its associated Microservices and Workloads appropriately pushed, signed and published.  This process is much simpler and involves only these steps on each Edge Node:
 
-1. Installing the debian-based Linux operating system of your choice
-1. Installing the Horizon packages
-1. Importing your public key (so the Horizon Agent can verify everything you have signed) using "hzn key import ..."
-1. Setting up the input json file appropriately with any individualized configuration for your deployment Pattern for this specific Edge Node (i.e., the /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template file)
-1. Registering the Edge Node and assigning this Pattern the "wiotp_agent_setup" program
-1. And, for now (but this step will soon be unnecessary) enabling your device to communicate with the local MQTT broker, using "wiotp_gwrlac_grp_add_device".
+1. Installing the debian-based Linux operating system of your choice (as instructed earlier in this document)
+1. Installing the Horizon packages (as shown earlier in this document)
+1. Importing your public key (so the Horizon Agent can verify everything you have signed), e.g.: ```hzn key import key import --public-key-file="MyCompany-123456-public.pem"```
+1. Setting up the input json file appropriately with any individualized configuration for your deployment Pattern for this specific Edge Node (i.e., the /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template file update, as shown earlier in this document)
+1. Registering the Edge Node and assigning this Pattern the "wiotp_agent_setup" program (as shown above)
+1. And, for now (but this step will soon be unnecessary) enabling your device to communicate with the local MQTT broker, using "wiotp_gwrlac_grp_add_device" (as shown above).
 
 ## Updating Your Workload Code
 In order to update your Workload code, you simply edit, build, and test your code, docker push the container image to docker hub, edit the definition json files to reflect the new container tags, and then publish.  After that, everything is automatic.  The AgBots will detect the code change and tell all the agents on all Edge Nodes registered to that Gateway type and Pattern to update their code.  The agents on the Edge Nodes will pull the container images, verify their signatures, install, configure and run them.
