@@ -226,6 +226,8 @@ You also need to derive another environment variable, using the values you set a
 export HZN_DEVICE_ID="g@${WIOTP_DEVICE_TYPE}@$WIOTP_DEVICE_ID"
 ```
 
+Of course, you must have previously defined the specified WIOTP_API_KEY (and its WIOTP_API_TOKEN), the WIOTP_DEVICE_TYPE, and its WIOTP_DEVICE_ID instance (and its WIOTP_GW_TOKEN) in Watson IoT Platform, as shown at the top of this document.  Note however that code could be written to use the Watson IoT Platform REST APIs to create these things programmatically, but this example code does not do that.
+
 Once these environment variables are appropriately configured, go into the workload source directory and type “make” to build the workload Docker container:
 
 ```
@@ -239,24 +241,18 @@ Once the workload container has built, you can run it with "make run":
 $ make run
 ```
 
-A moment later you should see this Workload container appear in the "docker ps" output, along side your Microservice container.  Both containers should stay up and running.  If they stop running, something is wrong and you will need to debug this before you go further.  E.g., are the environment variables listed above set correctly.
+A moment later you should see this Workload container appear in the "docker ps" output, together with your Microservice container.  Both containers should stay up and running.  If they stop running, something is wrong and you will need to debug this before you go further.  E.g., are the environment variables listed above set correctly?
 
+You can also explore the other make targets in the two Makefiles.  For example, the "make dev" target is useful to run the container as an interactive shell, where you can manually start the "workload.sh" and directly see its stdout and stderr output.  Use caution in editing files inside the container (e.g., making code changes) because when the container is run these files are copied into the container's file system.  To work around this, you can mount the source directory using the volume argument to docker run (see docker documentation for details -- this is outside the scope of this document).
 
-
-
-
-you should be able to go to your organization’s page in the Watson IoT Platform, under the Devices tab, open this specific Device ID, and observe connections being made by your edge machine, and watch the data it is sending being received.
-
-Note also that you must have previously defined the specified WIOTP_API_KEY (and its WIOTP_API_TOKEN), the WIOTP_DEVICE_TYPE, and its HZN_DEVICE_ID instance (and its WIOTP_GW_TOKEN) in Watson IoT Platform.  COde could be written to use the Watson IoT Platform REST APIs to create these things programmatically, but this example code does not do that.
- 
-Once you are ready with the appropriate variables defined in the environment, running "make" in the examples/edge/wiotp/cpu2wiotp directory will build the Workload docker container.  Once the workload is built, you can run it with "make run".  Once it is running, login to your Watson IoT Platform organization, click on Devices on the left panel, and click on the corresponding device instance in the list.  Then tap on the "Recent Events” tab where you should see some CPU load percentage values being sent from your device, similar to what is shown in the figure below.  Use the other tabs to explore the other information available for your device.
+Once both of the example containers are up and stable, you should be able to go to your organization’s page in the Watson IoT Platform, under the Devices tab in the left menu, select this specific Device ID to open its status panel, and then observe connections being made by your edge machine (under the "Logs" tab in this panel), and watch the actual data it is sending being received (under the "Recent Events" tab in this panel) as shown in the figure below.  You can use the other tabs to explore the other information available for your device.
 
 [[/images/Data_Received.png|Data Being Received]]
 Figure 10: Observing data flowing from the Edge Node to the Watson IoT Platform
 
-The steps above have shown how to build Microservice and Workload containers for Horizon and test them by manually running them in a Docker virtual private network on your edge machine.  When you are satisfied that this is all running as expected, you can proceed to make your containers available to Horizon for deployment as shown in the next sections.  In order to do that, you will need to cryptographically sign the Microservice and Workload containers, and publish them so Edge will be able to deploy them.
+The steps above have shown how to build Microservice and Workload containers for Horizon and test them by manually running them in a Docker virtual private network on your edge machine.  When you are satisfied that this is all running as expected, you can proceed to make your containers available to Horizon for deployment as shown in the next sections.  In order to do that, you will need to push your Microservice and Workload containers to a docker registry, cryptographically sign those container image versions, and publish information about both of them into the Horizon Exchange so Edge will be able to deploy them to all of your registered Edge Nodes
 
-If you are comfortable making your container publicly available, then you could push it up to the Docker Hub public registry, under your user name in the Docker Hub.  For example, to build the example Microservice for the Docker Hub, and publish it, you could follow these steps:
+If you are comfortable making your containers publicly available, then you could push them up to the Docker Hub public registry, under your user name in the Docker Hub.  For example, to build the example Microservice for the Docker Hub, and publish it, you could follow these steps:
 
 ```
 docker login --username=yourname
