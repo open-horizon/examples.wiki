@@ -122,7 +122,11 @@ Optionally you may also wish to provide a data schema for communication with you
 
 For more detailed information on working with the Watson IoT Platform web pages, please see: [Getting started with Watson IoT Platform](https://console.bluemix.net/docs/services/IoT/index.html#gettingstartedtemplate).
 
-To troubleshoot issues on the Watson IoT Platform web pages, please see the [Watson IoT Platform Troubleshooting Guide](https://console.bluemix.net/docs/services/IoT/ts_index.html#ts).
+To troubleshoot issues on the Watson IoT Platform, please see the [Watson IoT Platform Troubleshooting Guide](https://console.bluemix.net/docs/services/IoT/ts_index.html#ts).
+
+To contact Watson IoT Platform support, please see the [Watson IoT Platform Support Contacts](https://console.bluemix.net/docs/services/IoT/contact.html#gettinghelp) page.
+
+To monitor current system status for Watson IoT Platform services, please see the [Watson IoT Platform Service Status](https://console.bluemix.net/docs/services/IoT/service_status.html#service_status) page.
 
 ## Step 2. Developing Your IoT Edge Software for Horizon
 
