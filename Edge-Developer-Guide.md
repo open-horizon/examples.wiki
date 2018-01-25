@@ -168,10 +168,10 @@ Horizon may offer both IBM and third party Microservices.  The catalog of availa
 
 In addition, IoT edge software developers may create their own Microservices (in the same manner as they would create a Workload).  Microservice deployment is handled slightly differently than Workload deployment because Microservices typically require more permissions to run correctly.  Deployment details are discussed later in this document.
 
-### Packaging the Example Programs
+### Containerizing the Example Programs
 
 The example Microservice and Workload described above are both written in the Bourne shell language, so they require very little language support, but they do require some other support software to be installed.  The simple Dockerfiles provided can be used to package this program for either x86 or ARM hosts together with a small Linux distro (alpine) and MQTT client software (which is used to communicate with Watson IoT Platform).
-Makefiles are also provided for the example Workload and the example Microservice.  To run the example, you will begin by starting up the Microservice, then verifying that it is running, then setting up your Watson IoT Platform credentials in the shell environment, then finally starting up the Workload.  A step-by-step walkthrough of this process is provided below.
+Makefiles are also provided for the example Workload and the example Microservice.  To build the example code you just need to containerize the Microservice, and containerize the Workload, using the "docker build ..." command.  To run the example, you will begin by starting up the Microservice, then verifying that its REST service is operating correctly.  Then you will prepare your Watson IoT Platform credentials in the shell environment, start up the Workload.  Finally, you will be able to to tho the Watson IoT Platform to confirm that your workload is sending its data there.  A step-by-step walkthrough of this process is provided below.
 
 ### Building and Running the Example Program
 
@@ -188,7 +188,7 @@ $ cd examples/edge/services/cpu_percent
 $ make
 ```
 
-These commands will build the Microservice docker container.  Now verify that the microservice is working correctly by running it, and using its service:
+The above commands will build the Microservice docker container.  Now verify that the Microservice's REST API is working correctly by running it, and quickly checking its service:
 
 ```
 $ make run
@@ -200,11 +200,13 @@ The last command above will invoke the microservice’s REST API and display the
 ```
 curl -s localhost:8347/v1/cpu | jq
 {
-  "cpu": 10
+  "cpu": 4.96
 }
 ```
 
-This code simply connects to host port 8347, and requests (using an HTTP GET request) the URI “/v1/cpu” which returns a simple JSON structure containing the current CPU load percentage of the local host.  You may wish to examine the very small “service.sh” program that provides this REST service and the even smaller start.sh that forks off an instance of service.sh each time it receives a connection on its service port.
+This "curl" command simply connects to host port 8347, and requests (using an HTTP GET request) the URI “/v1/cpu” which returns a simple JSON structure containing the current CPU load percentage of the local host.  You may wish to examine the very small “service.sh” program that provides this REST service and the even smaller start.sh that forks off an instance of service.sh each time it receives a connection on its service port.
+
+Normally Microservices will not expose their REST APIs on a host port, but instead will make their services only available to other containers on the same docker (virtual, private) network.  The Horizon agent will construct a network to share access to your Microservice only with those Workload containers that have explicitly stated their dependency on this Microservice.  However, for initial development it is convenient to publish the Microservice container service ports to the host, and you can see this being done in the code for the "make run" target in the Makefile.  Note however that this same make target also creates a docker network for the Microservice and Workload to share, to better approximate the runtime environment they will use in production.  As you will see below, even during the development process the Workload will never use the host port to access the Microservice.  Instead, its "make run" command will connect it to that docker network so it can access the Microservice using the network name it was given by its "make run" command (the "--net-alias=" argument to "docker run"). 
 
 Now let’s move on to set up and run the example Workload code that sends data to Watson IoT Platform.
 Begin by setting up the environment variables (containing your Watson IoT Platform credentials) that the workload will require.  Normally these variables will be set by the local Horizon Agent when it starts your workload container, but for development you will need to set these manually.  This workload requires these environment variables to be set appropriately:
@@ -214,11 +216,34 @@ WIOTP_ORG_ID
 WIOTP_API_KEY
 WIOTP_API_TOKEN
 WIOTP_DEVICE_TYPE
+WIOTP_DEVICE_ID
 WIOTP_GW_TOKEN
-HZN_DEVICE_ID
 ```
 
-Once these environment variables are appropriately configured, go into the “workload” directory and type “make” to build and run the workload Docker container.  Once the workload container has started, you should be able to go to your organization’s page in the Watson IoT Platform, under the Devices tab, open this specific Device ID, and observe connections being made by your edge machine, and watch the data it is sending being received.
+You also need to derive another environment variable, using the values you set above:
+
+```
+export HZN_DEVICE_ID="g@${WIOTP_GW_TYPE}@$WIOTP_GW_ID"
+Once these environment variables are appropriately configured, go into the workload source directory and type “make” to build the workload Docker container:
+
+```
+$ cd examples/edge/wiotp/cpu2wiotp
+$ make
+```
+
+Once the workload container has built, you can run it with "make run":
+
+```
+$ make run
+```
+
+A moment later you should see this Workload container appear in the "docker ps" output, along side your Microservice container.  Both containers should stay up and running.  If they stop running, something is wrong and you will need to debug this before you go further.  E.g., are the environment variables listed above set correctly.
+
+
+
+
+
+you should be able to go to your organization’s page in the Watson IoT Platform, under the Devices tab, open this specific Device ID, and observe connections being made by your edge machine, and watch the data it is sending being received.
 
 Note also that you must have previously defined the specified WIOTP_API_KEY (and its WIOTP_API_TOKEN), the WIOTP_DEVICE_TYPE, and its HZN_DEVICE_ID instance (and its WIOTP_GW_TOKEN) in Watson IoT Platform.  COde could be written to use the Watson IoT Platform REST APIs to create these things programmatically, but this example code does not do that.
  
