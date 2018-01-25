@@ -220,10 +220,12 @@ WIOTP_DEVICE_ID
 WIOTP_GW_TOKEN
 ```
 
-You also need to derive another environment variable, using the values you set above:
+You also need to derive another environment variable, using the values you set above (i.e., enter this line without editing it):
 
 ```
-export HZN_DEVICE_ID="g@${WIOTP_GW_TYPE}@$WIOTP_GW_ID"
+export HZN_DEVICE_ID="g@${WIOTP_DEVICE_TYPE}@$WIOTP_DEVICE_ID"
+```
+
 Once these environment variables are appropriately configured, go into the workload source directory and type “make” to build the workload Docker container:
 
 ```
