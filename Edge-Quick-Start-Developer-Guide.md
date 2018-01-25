@@ -281,7 +281,9 @@ grep '_cpu2wiotp\[' /var/log/syslog
 
 ## Configuring other nodes to run this deployment Pattern
 
-The process above had you register your development machine as a Horizon Edge Node, with an "empty" pattern containing only the Watson IoT Platform's "core-iot" containers.  Then after developing the example code, and inserting it into this pattern, you had to re-register your Edge Node to pick up the modified pattern.  This is not the typical workflow for Edge Node deployment.  This workflow was used here to help you more completely understand what is going on, and so that you could verify the various software components in isolation as much as possible as you went through the process.  Now let's look at the typical workflow for running your software deployment Pattern on other nodes after you have done all the development work and deployment Pattern and all of its associated Microservices and Workloads appropriately pushed, signed and published.  This process is much simpler and involves these steps on each Edge Node:
+The process above had you register your development machine as a Horizon Edge Node, with an "empty" pattern containing only the Watson IoT Platform's "core-iot" containers.  Then after developing the example code, and inserting it into this pattern, you had to re-register your Edge Node to pick up the modified pattern.  This is not the typical workflow for Edge Node deployment.  This workflow was used here to help you more completely understand what is going on, and so that you could verify the various software components in isolation as much as possible as you went through the process.
+
+Now let's look at the more typical workflow for setting up your software deployment Pattern on *other* nodes after you have done all the development work and deployment Pattern and all of its associated Microservices and Workloads appropriately pushed, signed and published.  This process is much simpler and involves only these steps on each Edge Node:
 
 1. Installing the debian-based Linux operating system of your choice
 1. Installing the Horizon packages
