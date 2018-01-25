@@ -478,6 +478,9 @@ As before, Tap Devices in the menu on the left, then select your device ID from 
 
 The process above had you register your development machine as a Horizon Edge Node, with an "empty" pattern containing only the Watson IoT Platform's "core-iot" containers.  Then after developing the example code, and inserting it into this pattern, you had to re-register your Edge Node to pick up the modified pattern.  This is not the typical workflow for Edge Node deployment.  This workflow was used here to help you more completely understand what is going on, and so that you could verify the various software components in isolation as much as possible as you went through the process.
 
+[[/images/Other_Nodes.png|Typical Workflow Edge Node Setup]]
+Figure 14.  The typical workflow for setting up Edge Nodes (other than your development machine).
+
 The more typical workflow for running your software deployment Pattern on other nodes is detailed below.  You can use this workflow on other Edge Nodes after you have done all the development work and after your deployment Pattern and all of its associated Microservices and Workloads have been appropriately pushed, signed and published.  This workflow is much simpler and involves only these steps on each Edge Node:
 
 1. Installing the debian-based Linux operating system of your choice
@@ -508,7 +511,7 @@ hzn exchange insertworkload ...
 This simple 2-step process for software update is illustrated in the figure below:
 
 [[/images/Software_Update.png|Software Update Process]]
-Figure 14.  The software update process with Edge and the Watson IoT Platform
+Figure 15.  The software update process with Edge and the Watson IoT Platform
 
 After publishing your containers and re-doing "insertworkload", everything is automatic. The AgBots will detect the code version changes in your software deployment Pattern and they will tell all of the Horizon agents on all of your Edge Nodes that are registered to that Gateway type and Pattern to update their code. The Horizon agents on the Edge Nodes will then pull the updated container images, verify their updated signatures, install, configure and run them.
 
