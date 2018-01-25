@@ -264,11 +264,11 @@ docker build -t yourname/cpu:1.3.0 -f ./Dockerfile.arm .
 docker push yourname/cpu:1.3.0
 ```
 
-Once your containers are pushed, it's time to cryptographically sign them, and publish them to the Exchange.
+Once your containers are pushed to a Docker registry, it's time to cryptographically sign them, and publish them to the Exchange.
 
 ### Preparing to Deploy the Microservice and Workload Docker Images
 
-Docker images that are deployed via Horizon must be cryptographically signed before being uploaded to the Horizon image server. The pattern files that tell Horizon what containers should be run on which edge nodes include the signatures of these docker images, such that when an edge node downloads the images, it can verify that it is the correct image and has not been tampered with.  Similarly, the configuration data embedded in the Deployment Pattern for your Microservices and Workloads must be signed to also safeguard that from tampering.
+Docker images that are deployed via Horizon must be cryptographically signed before being uploaded to the Horizon image server. The software deployment Pattern that tells Horizon what containers should be run on which Edge Nodes references the signatures of these docker images, such that whenever the Horizon Agent on any Edge Node downloads the container images, it can verify that it has not been tampered with before it is run.  Similarly, the configuration data embedded in the Deployment Pattern for your Microservices and Workloads must be signed to also safeguard that from tampering.
 Detailed information about your microservices, workloads, and associated deployment policies is stored in 3 definition files in Horizon:
 
 1. A Microservice definition file for each microservice, which provides metadata like the docker image names, versions, architecture, and signatures. This will be stored in the Horizon Exchange. (The actual Docker container images will be stored on the Horizon image server.)
