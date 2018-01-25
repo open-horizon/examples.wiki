@@ -506,6 +506,8 @@ Figure 14.  The software update process with Edge and the Watson IoT Platform
 
 After publishing your containers and re-doing "insertworkload", everything is automatic. The AgBots will detect the code version changes in your software deployment Pattern and they will tell all of the Horizon agents on all of your Edge Nodes that are registered to that Gateway type and Pattern to update their code. The Horizon agents on the Edge Nodes will then pull the updated container images, verify their updated signatures, install, configure and run them.
 
+**Please notice that there is no need to visit any of the Edge Nodes to do this software update.**
+
 # More to come...
 
 As this technology preview matures, this developer guide will grow.  Coming soon will be:
