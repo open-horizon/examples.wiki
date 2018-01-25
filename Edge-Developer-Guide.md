@@ -122,6 +122,8 @@ Optionally you may also wish to provide a data schema for communication with you
 
 For more detailed information on working with the Watson IoT Platform web pages, please see: [Getting started with Watson IoT Platform](https://console.bluemix.net/docs/services/IoT/index.html#gettingstartedtemplate).
 
+To troubleshoot issues on the Watson IoT Platform web pages, please see the [Watson IoT Platform Troubleshooting Guide](https://console.bluemix.net/docs/services/IoT/ts_index.html#ts).
+
 ## Step 2. Developing Your IoT Edge Software for Horizon
 
 Edge with Watson IoT supports Docker containers for IoT edge software deployment.  Typically development should occur on an edge machine of the type that will be deployed.
