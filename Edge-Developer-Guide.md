@@ -50,14 +50,18 @@ In this section you will:
 
 Begin by registering for an IBM Cloud account by following the instructions, here:
 	[https://www.ibm.com/cloud/get-started](https://www.ibm.com/cloud/get-started)
+
 Next, use your IBM Cloud credentials to create a Watson IoT Platform service instance for your organization, here:
 	[https://console.bluemix.net/dashboard/apps/](https://console.bluemix.net/dashboard/apps/)
-Select your deployment region, organization, etc. and tap the “Create Resource” button, then select “Internet of Things” from the panel on the left of the page that is presented:
+
+On that page, you need to first select "Internet of Things" from the panel on the left, then select the "Internet of Things Platform" item in the panel that appears on the right.  These items are highlighted with green ovals in the figure below:
 
 [[/images/Provisioning_WIoTP.png|Provisioning WIoTP]]
 Figure 2: Provisioning a Service Instance in the Watson IoT Platform
 
-Then select the “Internet of Things Platform” item in the panel that appears on the right.  On the Internet of Things Platform page, select region, organization, pricing plan, etc. then tap the “Create” button at the bottom right of the page.  The “Manage” page for your Internet of Things service instance will appear.  Click the “Launch” button and the dashboard page for your service will appear.  The prefix of the URI for your dashboard page contains the 6-character Organization ID that was created for this service instance.  Whenever you are logged in and visiting your organization’s dashboard you will also see your Organization ID at the top right of the page below your account name.  You can also see it on the Settings page.
+On the Internet of Things Platform page that is presented next, select a pricing plan at the bottom of the page, and modify any of the fields you wish to change at the top of the page, then tap the “Create” button at the bottom right of the page.
+
+Then the “Manage” page for your Internet of Things service instance will appear.  Click the “Launch” button and the dashboard page for your service will appear.  The prefix of the URI for your dashboard page contains the 6-character Organization ID that was created for this service instance.  Whenever you are logged in and visiting your organization’s dashboard you will also see your Organization ID at the top right of the page below your account name.  You can also see it on the Settings page.
 
 [[/images/OrgID.png|Org ID]]
 Figure 3: Finding your Organization ID.
@@ -332,8 +336,8 @@ The generated key pair (named, ...-private.key, and ...-public.pem) will be save
 
 Follow the Quickstart Dev Guide to sign and publish your Microservice and Workload:
 
-* [Signing and publish your Microservice](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Developer-Guide#microservices-optional)
-* [Signing and publish your Workload](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Developer-Guide#workload-required)
+* [Sign and publish your Microservice](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Developer-Guide#microservices-optional)
+* [Sign and publish your Workload](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Developer-Guide#workload-required)
 
 And finally,
 
