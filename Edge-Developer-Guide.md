@@ -38,7 +38,7 @@ The remainder of this document will cover each of the above steps in more detail
 
 Let’s look at these steps in detail now…
 
-## Step 1: Configuring Your Organization in Watson IoT Platform 
+## Configuring Your Organization in Watson IoT Platform 
 
 In this section you will:
 
@@ -46,7 +46,7 @@ In this section you will:
 * Provision an Organization in Watson IoT Platform,
 * Define a Gateway Type as a logical representation of one of the varieties of Edge Node you want to manage with the Edge system
 * Define a Gateway ID, which is a logical representation of one instance of a particular Gateway Type -- i.e., a logical representation for one physical Edge Node
-* Optionally you may wish to consider defining a Schema for any data you may be sending from your edge machines to Watson IoT Platform (this will enable a wide variety of IBM Watson, IBM Cloud and third party tools to be easily plugged in to your data stream -- this is described later, in Step 5).
+* Optionally you may wish to consider defining a Schema for any data you may be sending from your edge machines to Watson IoT Platform (this will enable a wide variety of IBM Watson, IBM Cloud and third party tools to be easily plugged in to your data stream -- this is described later in this document).
 
 Begin by registering for an IBM Cloud account by following the instructions, here:
 	[https://www.ibm.com/cloud/get-started](https://www.ibm.com/cloud/get-started)
@@ -122,7 +122,7 @@ And finally, create an API key to enable you to perform operations on the Watson
 [[/images/API_Key.png|API Key]]
 Figure 7: Generating an API Key and associated Authentication Token
 
-Optionally you may also wish to provide a data schema for communication with your machine Type.  Having a schema defined here can enable IBM and third party data services to be attached to the data streaming from your devices in Step 4 (e.g., to add persistence, monitor for and respond to noteworthy events, perform sophisticated analytics, etc.).  You can do this by tapping “Devices” in the left menu, then tapping “Manage Schemas” in the top menu in the page that appears.
+Optionally you may also wish to provide a data schema for communication with your machine Type.  Having a schema defined here can enable IBM and third party data services to be attached to the data streaming from your devices (e.g., to add persistence, monitor for and respond to noteworthy events, perform sophisticated analytics, etc.).  You can do this by tapping “Devices” in the left menu, then tapping “Manage Schemas” in the top menu in the page that appears.
 
 For more detailed information on working with the Watson IoT Platform web pages, please see: [Getting started with Watson IoT Platform](https://console.bluemix.net/docs/services/IoT/index.html#gettingstartedtemplate).
 
@@ -132,7 +132,7 @@ To contact Watson IoT Platform support, please see the [Watson IoT Platform Supp
 
 To monitor current system status for Watson IoT Platform services, please see the [Watson IoT Platform Service Status](https://console.bluemix.net/docs/services/IoT/service_status.html#service_status) page.
 
-## Step 2. Developing Your IoT Edge Software for Horizon
+## Developing Your IoT Edge Software for Horizon
 
 Edge with Watson IoT supports Docker containers for IoT edge software deployment.  Typically development should occur on an edge machine of the type that will be deployed.
 
@@ -360,7 +360,7 @@ The set Horizon AgBots in the Watson IoT Platform for your deployment Pattern wi
 
 Now let’s set up one or more edge machines with the Horizon software, and register them for this Deployment Pattern, so you can see your edge software jump into action on these edge machines.
 
-## Step 3: Configure Your IoT Machines for Management by Horizon
+## Configuring Your IoT Machines for Management by Horizon
 
 In order for your IoT edge machines to be managed by Edge with Watson IoT, you must first install the Horizon+WIoTP software on them, then register the machine with the Horizon Exchange.
 
@@ -414,11 +414,11 @@ Assuming you have your public key file (in pem format) in the current directory 
 
 You may install any number of public keys into the Horizon Agent in this way.  They will permit the Horizon Agent to verify any software images signed with the corresponding private keys and allow them to be installed on this IoT edge machine.
 
-Now let's register your Edge Node...
+Now let's register your development machine to run this pattern...
 
-### Registering Your Horizon+WIoTP Edge Machine
+### Registering Your development machine as an Horizon+WIoTP Edge Node with this Pattern
 
-In order to register your edge machine with Horizon, you need to provide some information to the Horizon Exchange.  The Horizon Exchange facilitates discovery across the Horizon system, and enables private and secure peer-to-peer messaging between any two participants in the system.  Even the Horizon Exchange is not able to eavesdrop on the content of these messages.  The figure below illustrates the role of the Horizon Exchange:
+In order to register your development machine as an Edge Node with Horizon with your new software deployment Pattern, you need to provide some information to the Horizon Exchange.  The Horizon Exchange facilitates discovery across the Horizon system, and enables private and secure peer-to-peer messaging between any two participants in the system.  Note that even the Horizon Exchange is unable to eavesdrop on the content of these messages.  The figure below illustrates the role of the Horizon Exchange:
 
 [[/images/Exchange.png|Horizon Exchange]]
 Figure 13: The Horizon Exchange enables discovery and secure private messaging 
@@ -468,11 +468,43 @@ Optionally, you may view the log output of the containers in syslog:
 
 Note that after your IoT edge machine has been registered with Horizon you will never again need to go directly to this machine to configure anything, or manage software on the machine.  It and all other machines registered for the same Deployment Pattern around the globe will be fully managed by the edge system with Watson IoT.  Whenever the Deployment Pattern is changed, all of those edge machines will rapidly be brought into compliance with the new pattern (e.g., to run new software containers containing new versions of your software). 
 
-## Step 4: Verifying that your Edge Nodes are sending data to the Watson IoT Platform
+## Verifying that your Edge Nodes are sending data to the Watson IoT Platform
 
 At this point you can return to the Watson IoT Platform web page for your organization to see the data being streamed from your Edge Nodes.  We have done this step previously when you manually ran the container in the host shell environment, but now they are being run by the Horizon Agent.
 
 As before, Tap Devices in the menu on the left, then select your device ID from the list, and then the "Recent Events" tab in the panel that appears for your device.
+
+# Configuring more Edge Nodes to run this software deployment Pattern
+
+* more
+* to
+* come
+* here
+
+# Software Upgrade
+
+When you wish to deploy new versions of your software to all of your Edge Nodes the process is simple and brief.
+Of course, you will need to edit, build, and test your updated code as you did above, and ultimately tag and "docker push ..." these new container images (with updated versions) to docker hub.  When that is ready, the only Horizon steps you need to do are:
+
+* Edit the corresponding definition json files to reflect the new container tags, then involke the corresponding "hzn ... publish" command(s).  E.g.:
+
+```
+hzn exchange microservice publish ...
+hzn exchange workload publish ...
+```
+
+* Then you will need to update the workload version, and if needed, new values for the existing configuration variables in the json input file for workload insertion.  Then update the pattern (and create a new signature for it) with the "insertworkload" command:
+
+```
+hzn exchange insertworkload ...
+```
+
+This simple 2-step process for software update is illustrated in the figure below:
+
+[Software_Update.png|Software Update Process]
+Figure 14.  The software update process with Edge and the Watson IoT Platform
+
+After publishing your containers and re-doing "insertworkload", everything is automatic. The AgBots will detect the code version changes in your software deployment Pattern and they will tell all of the Horizon agents on all of your Edge Nodes that are registered to that Gateway type and Pattern to update their code. The Horizon agents on the Edge Nodes will then pull the updated container images, verify their updated signatures, install, configure and run them.
 
 # More to come...
 
