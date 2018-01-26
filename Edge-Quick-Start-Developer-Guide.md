@@ -113,12 +113,6 @@ hzn exchange -o $WIOTP_ORG_ID -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" pattern remov
 cp /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template.orig /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template
 hzn unregister -f
 ```
-* Get the latest version of wiotp_create_certificate.sh (this is a temporary step):
-```
-mv /usr/wiotp-edge/bin/wiotp_create_certificate.sh /usr/wiotp-edge/bin/wiotp_create_certificate.sh.orig
-wget -O /usr/wiotp-edge/bin/wiotp_create_certificate.sh https://raw.githubusercontent.com/open-horizon/horizon-deb-packager/master/pkgsrc/seed/horizon-wiotp/fs/usr/wiotp-edge/bin/wiotp_create_certificate.sh
-chmod +x /usr/wiotp-edge/bin/wiotp_create_certificate.sh
-```
 * Register the node and start the local Watson IoT Platform agent:
 ```
 wiotp_agent_setup --org $WIOTP_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken "$WIOTP_GW_TOKEN" -cn 'edge-connector' --cloudDisableCertCheck true
