@@ -70,8 +70,7 @@ export WIOTP_GW_TOKEN='mygwinstancetoken'
 export WIOTP_API_KEY='a-myapikeyrandomchars'
 export WIOTP_API_TOKEN='myapikeytoken'
 
-# These variables must be set appropriately for your specific Edge Node
-export ARCH1=x86     # or arm for Raspberry Pi, or arm64 for TX2
+# This variable must be set appropriately for your specific Edge Node
 export ARCH2=amd64   # or arm for Raspberry Pi, or arm64 for TX2
 
 # Specify the docker registry prefix for "docker pull" commands
@@ -169,10 +168,10 @@ VERSION=$CPU2WIOTP_VERSION make          # build the example workload
 * Login, then build, tag and push the example images to your account on docker hub, using the version numbers in the environment.  E.g.:
 ```
 docker login --username=$DOCKER_HUB_ID
-docker tag example_ms_${ARCH1}_cpu:$CPU_VERSION $DOCKER_HUB_ID/example_ms_${ARCH1}_cpu:$CPU_VERSION
-docker tag example_wl_${ARCH1}_cpu2wiotp:$CPU2WIOTP_VERSION $DOCKER_HUB_ID/example_wl_${ARCH1}_cpu2wiotp:$CPU2WIOTP_VERSION
-docker push $DOCKER_HUB_ID/example_ms_${ARCH1}_cpu:$CPU_VERSION
-docker push $DOCKER_HUB_ID/example_wl_${ARCH1}_cpu2wiotp:$CPU2WIOTP_VERSION
+docker tag example_ms_${ARCH2}_cpu:$CPU_VERSION $DOCKER_HUB_ID/example_ms_${ARCH2}_cpu:$CPU_VERSION
+docker tag example_wl_${ARCH2}_cpu2wiotp:$CPU2WIOTP_VERSION $DOCKER_HUB_ID/example_wl_${ARCH2}_cpu2wiotp:$CPU2WIOTP_VERSION
+docker push $DOCKER_HUB_ID/example_ms_${ARCH2}_cpu:$CPU_VERSION
+docker push $DOCKER_HUB_ID/example_wl_${ARCH2}_cpu2wiotp:$CPU2WIOTP_VERSION
 
 ```
 To sign your containers you will need a signing key, and some small JSON files to describe each container:
