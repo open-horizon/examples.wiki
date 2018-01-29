@@ -37,6 +37,10 @@ Let's get started...
 ## Prepare Your Edge Node
 * Install a recent Debian Linux variant on your Edge Node (e.g., ubuntu 16.04, which is used for the instructions below)
 * Open a Linux shell on your Edge Node (e.g., on the console, or over ssh)
+* Ensure that you have the current docker version installed (since many distros are set up to run much older docker versions):
+```
+curl -fsSL get.docker.com | sh
+```
 * Configure the *apt* manager by adding the bluehorizon repo to /etc/apt/sources.list.d:
 ```
 wget -qO - http://pkg.bluehorizon.network/bluehorizon.network-public.key | apt-key add -
@@ -46,10 +50,6 @@ cat <<EOF > /etc/apt/sources.list.d/bluehorizon.list
 deb [arch=$(dpkg --print-architecture)] http://pkg.bluehorizon.network/linux/ubuntu xenial-$aptrepo main
 deb-src [arch=$(dpkg --print-architecture)] http://pkg.bluehorizon.network/linux/ubuntu xenial-$aptrepo main
 EOF
-```
-* Also add the docker apt repo to ensure you are using a sufficiently recent docker version:
-```
-wget -qO- https://download.docker.com/linux/ubuntu/gpg| apt-key add - && add-apt-repository "deb [arch=$(dpkg --print-architecture)] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"
 ```
 * Install the horizon packages (and optionally the mosquitto-clients package for testing):
 ```
