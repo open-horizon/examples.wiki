@@ -58,8 +58,10 @@ EOF
 ```
 apt update && apt install -y horizon-wiotp mosquitto-clients curl wget gettext make
 ```
-* For the rest of the guide you will not require root privileges, so you may optionally exit now from the root privileged shell you created above
 * Make sure the horizon package version shown at the bottom of the above step is "2.13.14" or later
+
+For the rest of the guide you will not require root privileges, so you may optionally exit now from the root privileged shell you created above
+
 * The remaining commands shown in this document expect you to have the following set of environment variables set in your Linux shell environment.  Begin by putting this content into a file, then replace the placeholder variable values below with values appropriate for your situation (e.g., look for values containing "my" or for comments on appropriate values below).  Then source this file (e.g., "source myfile"):
 ```
 # These first two are used for internal testing only -- please leave them empty
