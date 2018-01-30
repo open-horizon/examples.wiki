@@ -280,7 +280,7 @@ Now let's look at the more typical workflow for setting up your software deploym
 
 1. Installing the debian-based Linux operating system of your choice (as instructed earlier in this document)
 1. Installing the Horizon packages (as shown earlier in this document)
-1. Importing your public key (so the Horizon Agent can verify everything you have signed), e.g.: ```hzn key import key import --public-key-file="MyCompany-123456-public.pem"```
+1. Importing your public key (so the Horizon Agent can verify everything you have signed), e.g.: ```hzn key import --public-key-file="MyCompany-123456-public.pem"```
 1. Setting up the input json file appropriately with any individualized configuration for your deployment Pattern for this specific Edge Node (i.e., the /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template file update, as shown earlier in this document)
 1. Registering the Edge Node and assigning this Pattern the "wiotp_agent_setup" program (as shown above)
 1. And, for now (but this step will soon be unnecessary) enabling your device to communicate with the local MQTT broker, using "wiotp_gwrlac_grp_add_device" (as shown above).
