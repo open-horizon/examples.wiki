@@ -36,7 +36,10 @@ Let's get started...
   * An API Key name, and its associated token
 ## Prepare Your Edge Node
 * Install a recent Debian Linux variant on your Edge Node (e.g., ubuntu 16.04, which is used for the instructions below)
-* Open a Linux shell on your Edge Node (e.g., on the console, or over ssh)
+* Open a Linux shell with root privileges on your Edge Node (e.g., on the console, or over ssh)
+```
+sudo -s
+```
 * Ensure that you have the current docker version installed (since many distros are set up to run much older docker versions):
 ```
 curl -fsSL get.docker.com | sh
@@ -55,6 +58,7 @@ EOF
 ```
 apt update && apt install -y horizon-wiotp mosquitto-clients curl wget gettext make
 ```
+* For the rest of the guide you will not require root privileges, so you may optionally exit now from the root privileged shell you created above
 * Make sure the horizon package version shown at the bottom of the above step is "2.13.14" or later
 * The remaining commands shown in this document expect you to have the following set of environment variables set in your Linux shell environment.  Begin by putting this content into a file, then replace the placeholder variable values below with values appropriate for your situation (e.g., look for values containing "my" or for comments on appropriate values below).  Then source this file (e.g., "source myfile"):
 ```
