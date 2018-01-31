@@ -11,7 +11,7 @@ The figure below shows the interfaces provided to expose state, and the recommen
 [[/images/Visibility.png|Visibility Interfaces]]
 Figure 1: Some of the interfaces available for exposing the state of the system. 
 
-The remainder of this document will ask questions about the state of your system.  You will find a brief about why the answer to each question is relevant, and then a detailed guide showing you how to determine the answer within your system.
+The remainder of this document will ask questions about the state of your system.  You will find a brief discussion about why the answer to each question is relevant, and then a detailed guide showing you how to determine the answer within your system.
 
 The questions are grouped into two sections, could troubleshooting, and edge troubleshooting.  The nature of debugging in each of these environments is quite different since you have complete access to, and control over, your edge node.  The figure below shows some of the questions that are useful to answer on each side when trying to troubleshoot problems.
 
