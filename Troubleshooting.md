@@ -43,7 +43,7 @@ Figure 2: Questions the developer can use to diagnose problems in the system.
 
 * Does the deployment Pattern you published contain all of the expected workloads and versions?
 
-Edge Troubleshooting
+## Edge Troubleshooting
 
 * Does the edge node have connectivity to external network resources?
 
