@@ -38,7 +38,7 @@ Let's get started...
   * click Add Device Type
   * click Gateway
   * click "Edge Capabilities" slider
-  * enter a name for your new IoT Gateway Type
+  * enter a name for your new IoT Gateway Type and save it somewhere
   * click next and then click done
   * click the Browse tab
   * click Add Device
@@ -47,24 +47,29 @@ Let's get started...
   * click next and next again
   * enter an authentication token and save it somewhere
   * click next and click done
-  * Create a new "Gateway" device type, with "Edge Capabilities" turned on
-  * Create a new instance (id) of this Gateway type, be sure to save its token
 * Create an API key so that the Edge node can access your Internet of Things Platform instance:
   * hover over the compass icon and select Apps
-  * click "Generate APi Key"
+  * click "Generate API Key"
   * select Standard Application
   * save the API Key and Authentication Token somewhere
   * click Generate
 * When finished, you should have the following information recorded:
   * An IBM cloud account name and password
-  * Organization ID (6 characters). You can also find it as the prefix of the page's domain name and also always at top right in the ID field.
+  * Organization ID (6 characters). You can also find it as the prefix of the web page's domain name and also at top right in the ID field.
   * A Gateway Type name
   * A Gateway instance ID, and its associated authentication token
   * An API Key name, and its associated authentication token
 
 ## Prepare Your Edge Node
 * Install a recent Debian Linux variant on your Edge Node (e.g., ubuntu 16.04, which is used for the instructions below)
-* Open a Linux shell on your Edge Node (e.g., on the console, or over ssh)
+* Open a Linux shell with root privileges on your Edge Node (e.g., on the console, or over ssh)
+```
+sudo -s
+```
+* Ensure that you have the current docker version installed (since many distros are set up to run much older docker versions):
+```
+curl -fsSL get.docker.com | sh
+```
 * Configure the *apt* manager by adding the bluehorizon repo to /etc/apt/sources.list.d:
 ```
 wget -qO - http://pkg.bluehorizon.network/bluehorizon.network-public.key | apt-key add -
@@ -75,15 +80,14 @@ deb [arch=$(dpkg --print-architecture)] http://pkg.bluehorizon.network/linux/ubu
 deb-src [arch=$(dpkg --print-architecture)] http://pkg.bluehorizon.network/linux/ubuntu xenial-$aptrepo main
 EOF
 ```
-* Also add the docker apt repo to ensure you are using a sufficiently recent docker version:
-```
-wget -qO- https://download.docker.com/linux/ubuntu/gpg| apt-key add - && add-apt-repository "deb [arch=$(dpkg --print-architecture)] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"
-```
 * Install the horizon packages (and optionally the mosquitto-clients package for testing):
 ```
 apt update && apt install -y horizon-wiotp mosquitto-clients curl wget gettext make
 ```
 * Make sure the horizon package version shown at the bottom of the above step is "2.13.14" or later
+
+For the rest of the guide you will not require root privileges, so you may optionally exit now from the root privileged shell you created above
+
 * The remaining commands shown in this document expect you to have the following set of environment variables set in your Linux shell environment.  Begin by putting this content into a file, then replace the placeholder variable values below with values appropriate for your situation (e.g., look for values containing "my" or for comments on appropriate values below).  Then source this file (e.g., "source myfile"):
 ```
 # These first two are used for internal testing only -- please leave them empty
