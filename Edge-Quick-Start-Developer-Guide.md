@@ -63,15 +63,15 @@ Let's get started...
 ## Prepare Your Edge Node
 * Install a recent Debian Linux variant on your Edge Node (e.g., ubuntu 16.04, which is used for the instructions below)
 * Open a Linux shell with root privileges on your Edge Node (e.g., on the console, or over ssh)
-```
+```bash
 sudo -s
 ```
 * Ensure that you have the current docker version installed (since many distros are set up to run much older docker versions):
-```
+```bash
 curl -fsSL get.docker.com | sh
 ```
 * Configure the *apt* manager by adding the bluehorizon repo to /etc/apt/sources.list.d:
-```
+```bash
 wget -qO - http://pkg.bluehorizon.network/bluehorizon.network-public.key | apt-key add -
 aptrepo=updates
 # aptrepo=testing    # or use this for the latest, development version
@@ -81,7 +81,7 @@ deb-src [arch=$(dpkg --print-architecture)] http://pkg.bluehorizon.network/linux
 EOF
 ```
 * Install the horizon packages (and optionally the mosquitto-clients package for testing):
-```
+```bash
 apt update && apt install -y horizon-wiotp mosquitto-clients curl wget gettext make
 ```
 * Make sure the horizon package version shown at the bottom of the above step is "2.13.14" or later
@@ -89,11 +89,8 @@ apt update && apt install -y horizon-wiotp mosquitto-clients curl wget gettext m
 For the rest of the guide you will not require root privileges, so you may optionally exit now from the root privileged shell you created above
 
 * The remaining commands shown in this document expect you to have the following set of environment variables set in your Linux shell environment.  Begin by putting this content into a file, then replace the placeholder variable values below with values appropriate for your situation (e.g., look for values containing "my" or for comments on appropriate values below).  Then source this file (e.g., "source myfile"):
-```
-# These first two are used for internal testing only -- please leave them empty
-export WIOTP_TEST_ENV=''
-export WIOTP_TEST_ENV2=''
 
+```bash
 # These values contain the credentials you created earlier in the Watson IoT Platform web GUI
 export WIOTP_ORG_ID=myorg
 export WIOTP_GW_TYPE=mygwtype
@@ -121,10 +118,11 @@ export CPU2WIOTP_VERSION=1.1.8
 # There is no need for you to edit this variable
 export HZN_DEVICE_ID="g@${WIOTP_GW_TYPE}@$WIOTP_GW_ID"
 ```
+
 ## Verify Your Gateway Credentials and Access
 
 List your gateway type and instance:
-```
+```bash
 hzn wiotp type list | jq .
 hzn wiotp type list $WIOTP_GW_TYPE | jq .
 hzn wiotp device list $WIOTP_GW_TYPE | jq .
@@ -133,12 +131,12 @@ hzn wiotp device list $WIOTP_GW_TYPE $WIOTP_GW_ID | jq .
 
 Use the mosquitto-clients package to verify your credentials by opening two Linux shells and subscribing to the IBM Watson IoT Platform MQTT message broker in one shell, and publishing a message to that broker in the other (which you should see in the subscribed shell).
 * In the first shell, subscribe:
-```
-mosquitto_sub -v -h $WIOTP_ORG_ID.messaging$WIOTP_TEST_ENV.internetofthings.ibmcloud.com -p 8883 -i "a:$WIOTP_ORG_ID:myappid" -u "$WIOTP_API_KEY" -P "$WIOTP_API_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json
+```bash
+mosquitto_sub -v -h $WIOTP_ORG_ID.messaging.internetofthings.ibmcloud.com -p 8883 -i "a:$WIOTP_ORG_ID:myappid" -u "$WIOTP_API_KEY" -P "$WIOTP_API_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json
 ```
 * In the other shell, publish
-```
-mosquitto_pub -h $WIOTP_ORG_ID.messaging$WIOTP_TEST_ENV.internetofthings.ibmcloud.com -p 8883 -i "g:$WIOTP_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID" -u "use-token-auth" -P "$WIOTP_GW_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json -m '{"message": "Hello, world."}'
+```bash
+mosquitto_pub -h $WIOTP_ORG_ID.messaging.internetofthings.ibmcloud.com -p 8883 -i "g:$WIOTP_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID" -u "use-token-auth" -P "$WIOTP_GW_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json -m '{"message": "Hello, world."}'
 ```
 * You should see the "Hello, world." message appear in the output of the first shell
 
@@ -158,15 +156,15 @@ That is, you will "insert" this Workload into the Pattern for your Gateway Type 
 wget https://raw.githubusercontent.com/open-horizon/examples/master/edge/wiotp/cpu2wiotp/quickstart/pattern/insert-cpu2wiotp-template.json
 ```
 * Configure the json file using your environment variables:
-```
+```bash
 envsubst < insert-cpu2wiotp-template.json > ~/insert-cpu2wiotp.json
 ```
 * Add the CPU usage Workload to the Pattern for your Gateway Type:
-```
+```bash
 hzn exchange pattern insertworkload -o $WIOTP_ORG_ID -f ~/insert-cpu2wiotp.json $WIOTP_GW_TYPE
 ```
 * Verify that the CPU usage Workload was inserted into the Pattern for your Gateway Type:
-```
+```bash
 hzn exchange pattern list -o $WIOTP_ORG_ID $WIOTP_GW_TYPE | jq .
 ```
 
@@ -178,32 +176,32 @@ The following steps augment the default Edge node configuration in order to incl
 wget https://raw.githubusercontent.com/open-horizon/examples/master/edge/wiotp/cpu2wiotp/quickstart/hznEdgeCoreIoTInput.json.template
 ```
 * Augment the registration input file with your environment variables and then replace the default registration input file.
-```
+```bash
 envsubst < hznEdgeCoreIoTInput.json.template > /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template
 ```
 * Configure the local Watson IoT Platform agent:
-```
+```bash
 wiotp_agent_setup --hznreg false --org $WIOTP_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken "$WIOTP_GW_TOKEN" -cn 'edge-connector' --cloudDisableCertCheck true
 ```
 * Confirm that registration was successful:
-```
+```bash
 hzn node list | jq .configstate.state     # should show the state of "configured"
 ```
 * Give your gateway access to send MQTT messages via the local IoT-Core edge-connector:
-```
+```bash
 wiotp_gwrlac_grp_add_device $WIOTP_ORG_ID "$WIOTP_API_KEY" "$WIOTP_API_TOKEN" $WIOTP_GW_TYPE $WIOTP_GW_ID $WIOTP_GW_TYPE $WIOTP_GW_ID
 ```
 
 ## Observe the CPU usage workload running
 After a short while, usually within just a minute or two (but rarely it could take up to 10 minutes) the AgBots in the IBM Cloud will discover your Edge Node and offer to establish a formal agreement to collaborate.  If your Edge Node accepts the offer an agreement will be formed.
 * Verify that 2 agreements were made for the "core-iot workload" and the CPU usage example "cpu2wiotp".  Each agreement in the output should indicate an "agreement_finalized_time" and eventually an "agreement_execution_start_time".
-```
+```bash
 hzn agreement list | jq . 
 ```
 * Optionally, list the microservices that are registered on your Edge Node to confirm that the software deployment is correct.
 The "edge-core-iot-microservice" should be in this list since it is part of the implementation of the Watson IoT Platform agent.
 Also the "cpu" microservice should be in the list since it is required by the CPU usage Workload.
-```
+```bash
 hzn service registered | jq .
 ```
 * Also verify that all of the expected docker containers are running. You should see six containers running:
@@ -213,26 +211,29 @@ hzn service registered | jq .
 docker ps
 ```
 * If an agreement doesn't appear for either of the workloads, make sure it is not a problem with the Horizon agent verifying the Workload signature.
-```
+```bash
 grep 'Error verifying deployment signature' /var/log/syslog
 ```
 * Note that after an agreement ends it is archived.  You can inspect archived agreements with the command below and see when and why the agreement ended:
-```
+```bash
 hzn agreement list -r | jq .  # see agreement_terminated_time, terminated_description
 ```
 * Manually verify that the gateway can send data to the cloud via the local IoT-Core edge connector. Run the mosquitto_sub command in another shell:
-```
-mosquitto_sub -v -h $WIOTP_ORG_ID.messaging$WIOTP_TEST_ENV.internetofthings.ibmcloud.com -p 8883 -i "a:$WIOTP_ORG_ID:myappid" -u "$WIOTP_API_KEY" -P "$WIOTP_API_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json
+
+```bash
+mosquitto_sub -v -h $WIOTP_ORG_ID.messaging.internetofthings.ibmcloud.com -p 8883 -i "a:$WIOTP_ORG_ID:myappid" -u "$WIOTP_API_KEY" -P "$WIOTP_API_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json
 
 mosquitto_pub -h localhost -p 8883 -i "g:$WIOTP_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID" -u "use-token-auth" -P "$WIOTP_GW_TOKEN" --cafile /var/wiotp-edge/persist/dc/ca/ca.pem -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json -m '{"message": "Hello from the edge"}' -d
 ```
+
 * At this point you should be able to verify that your Workload is sending data to the Watson IoT Platform in one of two ways:
   * Return to the Watson IoT Platform web pages (in Devices, select your Gateway instance, and scroll down to view events). You should see small JSON MQTT messages sent to your gateway object in the WIoTP cloud like: `{"cpu":1.49}`
   * Or, use the mosquitto_sub command previously shown in this guide
 * If you don't see MQTT messages coming from your edge node, look at the CPU usage Workload log messages for errors:
-```
+```bash
 grep '_cpu2wiotp\[' /var/log/syslog
 ```
+
 ## Developing your own Workloads and Microservices
 See the [Edge Developer Guide](Edge-Developer-Guide) for instructions on how to develop, test and deploy your own workloads and microservices.
 
@@ -242,11 +243,11 @@ A list of known issues is maintained, here:
 
 You may wish to explore the "hzn" command, a powerful tool for debugging this system:
 * Online help is available within hzn:
-```
+```bash
 hzn --help
 ```
 * Help is also available for all of the sub commands in hzn, simply add "--help" after any command to get details:
-```
+```bash
 hzn exchange pattern insertworkload --help
 ```
 Docker commands are also useful for observing the operation of the system on edge nodes.  You can use the "docker ps" command to find the identifiers of the running containers then use "docker inspect" to get detailed information, such as the docker virtual private networks their virtual interfaces are connected to, their IP addresses on those networks, etc.
