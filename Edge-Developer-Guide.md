@@ -386,7 +386,7 @@ wget -qO- https://download.docker.com/linux/ubuntu/gpg| apt-key add - && add-apt
 ```
 apt update && apt install -y horizon-wiotp mosquitto-clients curl gettext
 ```
-* Make sure the horizon package version is "2.13.14" or later.  Check the output of the previous command, or use dpkg to check this:
+* Make sure the horizon package version is "2.13.15" or later.  Check the output of the previous command, or use dpkg to check this:
 ```
 dpkg -l horizon
 ```
@@ -398,9 +398,28 @@ The output of that command should contain a line similar to this one:
 ```
      Active: active (running) since Thu 2017-07-06 13:35:54 UTC; 36min ago
 ```
-* If the horizon service is not active, or the version number is less than 2.13.4, please seek help before continuing.
+* If the horizon service is not active, or the version number is less than 2.13.15, please seek help before continuing.
 
-Now that the Horizon software is installed, you need to configure it for your deployment Pattern.  That involves installing your public key, and registering the node with the Horizon Exchange.
+### Configuring Individual Logging For Each Workload
+
+Normally all of the logging your workload code does is sent to syslog.  During development especially it is useful to configure logging such that each workload's logs go into a separate file.  You may (optionally) run the commands below to accomplish this:
+
+```
+# Forward workload logs to our standard spots
+cat <<'EOF' > /etc/rsyslog.d/10-horizon-docker.conf
+$template DynamicWorkloadFile,"/var/log/workload/%syslogtag:R,ERE,1,DFLT:.*workload-([^\[]+)--end%.log"
+
+:syslogtag, startswith, "workload-" -?DynamicWorkloadFile
+& stop
+:syslogtag, startswith, "docker/" -/var/log/docker_containers.log
+& stop
+:syslogtag, startswith, "docker" -/var/log/docker.log
+& stop
+EOF
+service rsyslog restart
+```
+
+Now that the Horizon software is installed, and configured, you now need to assign your the software deployment Pattern you created (containing your workload) onto this Edge Node.  That involves installing your public key, and registering the node with the Horizon Exchange.
 
 ### Installing Your Public Key For Software Verification
 
