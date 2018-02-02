@@ -11,7 +11,7 @@ The figure below shows the interfaces provided to expose state, and the recommen
 [[/images/Visibility.png|Visibility Interfaces]]
 Figure 1: Some of the interfaces available for exposing the state of the system. 
 
-Note that on Edge Nodes where Horizon is installed, the `hzn` command is probably the most useful tool you will have for debugging issues with the local Horizon Agent and the remote Horizon Exchange in the cloud.  The "hzn" command has built-in online help, so if you don't know what command to use, or details on how to use a particular command, try "hzn --help" or "hzn <subcommand> --help" to get detailed information.
+Note that on Edge Nodes where Horizon is installed, the `hzn` command is probably the most useful tool you will have for debugging issues with the local Horizon Agent and the remote Horizon Exchange in the cloud.  The "hzn" command has built-in online help, so if you don't know what command to use, or details on how to use a particular command, try "hzn --help" or "hzn \<subcommand\> --help" to get detailed information.
 
 Mostly the "hzn" command is a wrapper for the HTTP REST APIs provided.  It is designed as a user convenience, to simplify access to system state information.  On nodes where the Horizon packages are not supported or not installed, you can directly use the HTTP REST APIs instead (e.g., using "curl" or other CLI utilities, or by writing a program in a language that supports REST queries well).  Similarly, the Watson IoT Platform provides a wide array of graphical web pages to make access convenient for human users, but there is also an HTTP REST API you can use directly (either manually or in your code).
 
