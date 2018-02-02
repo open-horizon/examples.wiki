@@ -10,9 +10,10 @@ The figure below shows the interfaces provided to expose state, and the recommen
 
 [[/images/Visibility.png|Visibility Interfaces]]
 Figure 1: Some of the interfaces available for exposing the state of the system. 
-Note that on Edge Nodes that have Horizon installed, the `hzn` command is probably the most useful tool you will have for debugging issues with the local Horizon Agent and the Horizon Exchange in the cloud.  Mostly the "hzn" command is a wrapper for the HTTP REST APIs provided, to simplify access to the information.  On nodes where the Horizon packages are not supported or not installed, you can directly use the HTTP REST APIs instead (e.g., using "curl" or other CLI utilities, or by writing a program in a language that supports REST queries well).  Similarly, the Watson IoT Platform provides a wide array of graphical web pages to make access convenient for human users, but there is also an HTTP REST API you can use directly.
 
-The complete documentation for the Horizon Exchange's REST API is here:
+Note that on Edge Nodes where Horizon is installed, the `hzn` command is probably the most useful tool you will have for debugging issues with the local Horizon Agent and the remote Horizon Exchange in the cloud.  Mostly the "hzn" command is a wrapper for the HTTP REST APIs provided.  It is designed as a user convenience, to simplify access to system state information.  On nodes where the Horizon packages are not supported or not installed, you can directly use the HTTP REST APIs instead (e.g., using "curl" or other CLI utilities, or by writing a program in a language that supports REST queries well).  Similarly, the Watson IoT Platform provides a wide array of graphical web pages to make access convenient for human users, but there is also an HTTP REST API you can use directly (either manually or in your code).
+
+The documentation for the Horizon Exchange's REST API is here:
 
  * [https://exchange.bluehorizon.network/api/api](https://exchange.bluehorizon.network/api/api)
 
@@ -190,21 +191,148 @@ curl -sS -w "%{http_code}" -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" https://$WIOTP_O
 
 * **Does the edge node have connectivity to external network resources?**
 
+Edge Nodes often have intermittent connectivity to the Internet, and Horizon with Watson IoT provides store-and-forward services to mititage this and ensure that data created when offline will be forwarded when connectivity is resumed.
+
+However, during setup of an Edge Node connectivity to the internet is required.  Also, many of the diagnostic procedures in this troubleshooting guide require connectivity.  So if your Edge Node has unreliable network access it would be a good idea to verify connectivity if you run into problems with any of these diagnostic procedures.
+
+A simple way to verify connectivity is to "ping" Google's public DNS endpoint, at address "8.8.8.8".  E.g.:
+
+```
+ping 8.8.8.8
+```
+
+If you are connected you should see successful echo replies shown from that command.
+
 * **Are the currently released versions of the Horizon packages installed?**
+
+You can check the versions of the horizon packages that are install by using the "dpkg" command, ash shown below:
+
+```
+dpkg -l horizon
+```
+
+You should be using version "2.13.15" or later.
 
 * **Is the Horizon Agent currently up and running (active)?**
 
+You can check on the status of the Horizon Agent with the "systemctl" utility:
+
+```
+sudo systemctl status horizon
+```
+
+You should see a line similar to this in the output of the above command:
+
+```
+   Active: active (running) since Fri 2018-02-02 15:00:04 UTC; 2h 29min ago
+```
+
 * **Is the edge node configured to interact with the correct Horizon exchange instance (internal users only)?**
+
+This troubleshooting tip only applies to internal users of Horizon who may be using the citizen scientist version of Horizon or may be running Horizon is development, testing, or staging environments not accessible by external users.
+
+To make certain that you are connected to the right Horizon Exchange instance, you can run your "hzn exchange ..." commands with the "-v" option, which will reveal the HTTP REST API endpoint being used:
+```
+hzn exchange ... -v
+```
+
+Note that if you are using the Horizon + Watson IoT Platform instance, you must have run the "wiotp_agent_setup" command first, to set up the correct Horizon Exchange URL.  Otherwise you will get the default URL, which points to the version used in [http://bluehorizon.network](http://bluehorizon.network]).
+
+Once an Edge Node is registered with Horizon you can view the local Horizon Agent configuration for the node to see the Horizon Echange being used, with the command below:
+```
+hzn node list | jq .configuration.exchange_api
+```
 
 * **Is the edge node registered with the Horizon Exchange, and "configured" for the appropriate Pattern?**
 
+The command below provides complete status information about the node from the local Horizon Agent:
+
+```
+hzn node list | jq .
+```
+
+The "configstate.state" field should contain "configured" if all has gone well during node registration.
+
+Note that you can also interact directly with the local Horizon Agent's HTTP REST API, e.g.:
+```
+curl -s http://localhost/status | jq .
+```
+
 * **Which Horizon agreements are currently active?  Have any agreements been cancelled?**
 
-* **Are the expected Watson IoT Platfrom "core-iot" container versions running?**
+You can verify which agreements are currently active using the "hzn" command shown below:
+```
+hzn agreement list | jq .
+```
 
-* **Are the expected user- defined container versions running?**
+If an agreement has been accepted, but then goes awry for some reason it will be cancelled and will not longer appear in the current agreement list.  It will be moved to the agreement archive which you can view with the command below:
+```
+hzn agreement list -r | jq .
+```
+
+If you see your containers starting up then being terminated shortly afterward, the above command may provide some insight into what is going wrong.  In particular, the "agreement_terminated_time" and "terminated_description" fields may have helpful information.
+
+If you don't see an expected agreement being formed, it may be helpful to check the Horizon Agent log messages to see if there were any errors trying to download container image files:
+```
+grep 'Failed to fetch image files' /var/log/syslog
+```
+
+Another common problem is not having imported the correct public key into the Horizon Agent on the Edge Node.  The query below should help you to diagnose this issue:
+```
+grep 'Error verifying deployment signature' /var/log/syslog
+```
+
+A more generic way to search the Horizon Agent (anax) log for errors is to use a command like the one below:
+```
+grep -E ' anax\[[0-9]+\]: E' /var/log/syslog
+```
+
+* **Are the expected Watson IoT Platform "core-iot" container versions running?**
+
+The Watson IoT Platform "core-iot" containers are governed by the base agreement created after you run "wiotp_agent_setup".  At the time of writing there are 4 containers specified in this agreement.  You should begin by verifying that your Edge Node has a current agreement for the "edge-core-iot-workload".  The command below can be used to view your currently active agreements:
+```
+hzn agreement list | jq .
+```
+
+Once you have confirmed you have the core-iot agreement running, use this command to view the running containers:
+```
+docker ps
+```
+
+Eventually you should see the 4 core-iot containers running.  Note that it may take the Horizon Agent several minutes after the agreement is accepted before your containers can be downloaded, verified and run.  So be pateint.
+
+* **Are the expected user-defined container versions running?**
+
+Similar to the above, your containers are governed by an agreement created after you added your workload to the base pattern, and you ran "wiotp_agent_setup".  You should begin by verifying that your Edge Node has a current agreement for your workload.  Note that this agreement is in addition to the "edge-core-iot-workload" (i.e., you should see 2 current agreements when you run the command below).
+
+```
+hzn agreement list | jq .
+```
+
+If you have confirmed that you have the agreement for your woprkload running, you can use the command below to view the running containers and make sure your user-defined containers are there running in addition to the core-iot containers:
+```
+docker ps
+```
+
+Again, note that it may take the Horizon Agent several minutes after the agreement is accepted before the corresponding containers are downloaded, verified and run.  So be pateint.
 
 * **Are the expected containers stable or are they "cycling" (e.g., failing and being restarted by the Horizon Agent)**
+
+When you run:
+```
+docker ps
+```
+you can see how long each of the containers has been running.  If, over time, you observe your containers restarting, you should check the logs of your containers for errors.
+
+If you have configured indivudual workload logging as described in the detailed version of the [Developer Guide](https://github.com/open-horizon/examples/wiki/Edge-Developer-Guide#configuring-individual-logging-for-each-workload), then you can use the command below to inspect the logs of your workload (replace YOURWORKLOAD with your workload, of course):
+```
+docker logs YOURWORKLOAD
+```
+
+If you have not done that configuration, then your workload is logging to syslog along with everything else, so you will need to search for its output in "/var/log/syslog", e.g.:
+```
+grep YOURWORKLOADNAME /var/log/syslog
+```
 
 * **Are the containers docker-networked as expected (e.g., to enable access to required microservices)?**
 
