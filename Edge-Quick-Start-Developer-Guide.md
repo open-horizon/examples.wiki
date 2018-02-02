@@ -58,7 +58,7 @@ EOF
 ```
 apt update && apt install -y horizon-wiotp mosquitto-clients curl wget gettext make
 ```
-* Make sure the horizon package version shown at the bottom of the above step is "2.13.14" or later
+* Make sure the horizon package version shown at the bottom of the above step is "2.13.15" or later
 
 For the rest of the guide you will not require root privileges, so you may optionally exit now from the root privileged shell you created above
 
