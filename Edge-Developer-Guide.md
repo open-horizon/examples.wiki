@@ -536,17 +536,20 @@ After publishing your containers and re-doing "insertworkload", everything is au
 
 **Please notice that there is no need to visit any of the Edge Nodes to do this software update.**
 
-# More to come...
+# Troubleshooting
 
-As this technology preview matures, this developer guide will grow.  Coming soon will be:
+When things go wrong, please try our [Troublshooting Guide](https://github.com/open-horizon/examples/wiki/Troubleshooting).
+
+There you will find information on:
+* using the hzn command (this command also has built-in online help: try "hzn --help" or "hzn <subcommand> --help" to see more)
+* directly using the various HTTP REST APIs provided by Watson IoT Platform, the Horizon Exchange and the Horizon Agent (API documentation links are provided in the troubleshooting guide)
+, with documentation for the REST APIs of the Horizon Exchange and the Horizon Agent (you can run hzn commands with "-v" in the meantime to see which REST APIs it uses, and their results)
+* using docker commands to diagnose common issues (you can also Google for help on Docker too, of course)
+
+# More information we intend to add here...
 
 * Watson IoT Platform Services
   * configuring persistence (keep all data *forever* if you want)
   * data analytics options
   * setting up rules to run on the edge or in the cloud, triggering actions on events
-
-* Troubleshooting guide
-  * using the hzn command (try "hzn --help" or "hzn <subcommand> --help" for info in the meantime)
-  * directly using the REST APIs, with documentation for the REST APIs of the Horizon Exchange and the Horizon Agent (you can run hzn commands with "-v" in the meantime to see which REST APIs it uses, and their results)
-  * using docker commands to diagnose common issues (google for Docker info in the meantime)
 
