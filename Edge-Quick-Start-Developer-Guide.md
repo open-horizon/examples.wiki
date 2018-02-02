@@ -18,7 +18,7 @@ Let's get started...
 ## Setup Your Organization in the Watson IoT Platform
 * Visit the IBM Watson IoT Platform pages and create an IBM cloud account and sign in
   * [https://console.bluemix.net/](https://console.bluemix.net/)
-* Provision an Internet of Things instance (Organization), save its 6-character name
+* Provision a Watson Internet of Things instance
   * click "Create resource"
   * on the left, under the Platform Category, click "Internet of Things"
   * click "Internet of Things Platform"
@@ -26,6 +26,7 @@ Let's get started...
   * click Create
 * Start your Internet of Things Platform instance:
   * click Launch to start the instance
+  * Save your 6-character organization name. You can find it as the prefix of the web page's domain name, or at the top right in the ID field.
 * Enable the beta Edge features in your IoT Platform instance:
   * on the left, hover over the gear and click Settings
   * click "Experimental Features"
@@ -55,7 +56,7 @@ Let's get started...
   * click Generate
 * When finished, you should have the following information recorded:
   * An IBM cloud account name and password
-  * Organization ID (6 characters). You can also find it as the prefix of the web page's domain name and also at top right in the ID field.
+  * Organization ID (6 characters). You can find it as the prefix of the web page's domain name, or at top right in the ID field.
   * A Gateway Type name
   * A Gateway instance ID, and its associated authentication token
   * An API Key name, and its associated authentication token
@@ -82,9 +83,9 @@ EOF
 ```
 * Install the horizon packages (and optionally the mosquitto-clients package for testing):
 ```bash
-apt update && apt install -y horizon-wiotp mosquitto-clients curl wget gettext make
+apt update && apt install -y horizon-wiotp mosquitto-clients curl wget gettext make git
 ```
-* Make sure the horizon package version shown at the bottom of the above step is "2.13.14" or later
+* Make sure the horizon package version shown at the bottom of the above step is "2.15.2" or later
 
 For the rest of the guide you will not require root privileges, so you may optionally exit now from the root privileged shell you created above
 
@@ -107,14 +108,6 @@ export HZN_EXCHANGE_USER_AUTH="$HZN_EXCHANGE_API_AUTH"
 # This variable must be set appropriately for your specific Edge Node
 export ARCH2=amd64   # or arm for Raspberry Pi, or arm64 for TX2
 
-# Specify the docker registry prefix for "docker pull" commands
-# If you are using Docker Hub, this is simply your Docker Hub user name
-export DOCKER_HUB_ID=mydockerhubuser
-
-# Freely edit the variables below for software version management as you change the example code
-export CPU_VERSION=1.2.2
-export CPU2WIOTP_VERSION=1.1.8
-
 # There is no need for you to edit this variable
 export HZN_DEVICE_ID="g@${WIOTP_GW_TYPE}@$WIOTP_GW_ID"
 ```
@@ -123,41 +116,65 @@ export HZN_DEVICE_ID="g@${WIOTP_GW_TYPE}@$WIOTP_GW_ID"
 
 List your gateway type and instance:
 ```bash
-hzn wiotp type list | jq .
-hzn wiotp type list $WIOTP_GW_TYPE | jq .
-hzn wiotp device list $WIOTP_GW_TYPE | jq .
 hzn wiotp device list $WIOTP_GW_TYPE $WIOTP_GW_ID | jq .
-``` 
+```
 
 Use the mosquitto-clients package to verify your credentials by opening two Linux shells and subscribing to the IBM Watson IoT Platform MQTT message broker in one shell, and publishing a message to that broker in the other (which you should see in the subscribed shell).
 * In the first shell, subscribe:
 ```bash
 mosquitto_sub -v -h $WIOTP_ORG_ID.messaging.internetofthings.ibmcloud.com -p 8883 -i "a:$WIOTP_ORG_ID:myappid" -u "$WIOTP_API_KEY" -P "$WIOTP_API_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json
 ```
-* In the other shell, publish
+* In the other shell, set the same environment variables you set above, and then publish a message:
 ```bash
 mosquitto_pub -h $WIOTP_ORG_ID.messaging.internetofthings.ibmcloud.com -p 8883 -i "g:$WIOTP_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID" -u "use-token-auth" -P "$WIOTP_GW_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json -m '{"message": "Hello, world."}'
 ```
-* You should see the "Hello, world." message appear in the output of the first shell
+You should see the "Hello, world." message appear in the output of the first shell
 
 ## Augment the Edge Node Deployment Pattern
 
 This quick start process will add an example workload to your Edge node in order to provide an end to end demonstration of the platform.
-The example workload gathers CPU usage statistics from your Edge node and publishes those statistics to your Internet of Things Platform.
-Therefore, the following steps augment the default Pattern and Edge node configuration in order to include this example workload.
+The example workload gathers CPU usage statistics from your Edge node and publishes those statistics to your Watson IoT Platform.
+Therefore, the following steps add the CPU usage workload and its required microservice to your Watson IoT Platform.
+
+* Clone the openhorizon examples project which contains files that you will need during the following steps:
+```bash
+cd ~
+git clone https://github.com/open-horizon/examples.git
+```
+* Temporarily set the Horizon Exchange URL
+```bash
+export HZN_EXCHANGE_URL="https://$WIOTP_ORG_ID.internetofthings.ibmcloud.com/api/v0002/edgenode/"
+```
+* Add the "cpu" microservice to your platform:
+```bash
+hzn exchange microservice publish -o $WIOTP_ORG_ID -f ~/examples/edge/services/cpu_percent/quickstart/cpu-template-$ARCH2.json
+```
+* Verify that the "cpu" microservice was added to your platform:
+```bash
+hzn exchange microservice list | jq .
+```
+
+* Configure the CPU usage workload definition file using your environment variables:
+```bash
+envsubst < ~/examples/edge/wiotp/cpu2wiotp/quickstart/cpu2wiotp-template-$ARCH2.json > ~/cpu2wiotp-definition.json
+```
+* Add the "cpu2wiotp" workload to your platform:
+```bash
+hzn exchange workload publish -o $WIOTP_ORG_ID -f ~/cpu2wiotp-definition.json
+```
+* Verify that the "cpu2wiotp" workload was added to your platform:
+```bash
+hzn exchange workload list | jq .
+```
 
 The Edge system deploys Patterns of code onto WIoTP Edge Node gateways.
 The deployment Pattern used for a particular gateway has the same name as its Gateway Type.
-Here you will update the deployment Pattern for your Gateway Type so that it includes the prebuilt example CPU Usage Workload.
+Here you will update the deployment Pattern for your Gateway Type so that it includes the prebuilt example CPU Usage Workload that we just added to your platform.
 That is, you will "insert" this Workload into the Pattern for your Gateway Type so that the Workload will be deployed onto your Edge Node.
 
-* Get a prebuilt json file you can use to insert the CPU usage workload into your Pattern.
-```
-wget https://raw.githubusercontent.com/open-horizon/examples/master/edge/wiotp/cpu2wiotp/quickstart/pattern/insert-cpu2wiotp-template.json
-```
 * Configure the json file using your environment variables:
 ```bash
-envsubst < insert-cpu2wiotp-template.json > ~/insert-cpu2wiotp.json
+envsubst < ~/examples/edge/wiotp/cpu2wiotp/quickstart/pattern/insert-cpu2wiotp-template.json > ~/insert-cpu2wiotp.json
 ```
 * Add the CPU usage Workload to the Pattern for your Gateway Type:
 ```bash
@@ -171,19 +188,21 @@ hzn exchange pattern list -o $WIOTP_ORG_ID $WIOTP_GW_TYPE | jq .
 ## Configure the local Watson IoT Platform agent
 
 The following steps augment the default Edge node configuration in order to include the example CPU usage workload.
-* Get the replacement registration input file that configures the example CPU Workload.
-```
-wget https://raw.githubusercontent.com/open-horizon/examples/master/edge/wiotp/cpu2wiotp/quickstart/hznEdgeCoreIoTInput.json.template
+* Unset the Horizon Exchange URL
+```bash
+unset HZN_EXCHANGE_URL
 ```
 * Augment the registration input file with your environment variables and then replace the default registration input file.
 ```bash
-envsubst < hznEdgeCoreIoTInput.json.template > /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template
+envsubst < ~/examples/edge/wiotp/cpu2wiotp/quickstart/hznEdgeCoreIoTInput.json.template > /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template
 ```
+
+The following steps configure the Watson IoT Platform agent that is running on your Edge Node:
 * Configure the local Watson IoT Platform agent:
 ```bash
-wiotp_agent_setup --hznreg false --org $WIOTP_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken "$WIOTP_GW_TOKEN" -cn 'edge-connector' --cloudDisableCertCheck true
+wiotp_agent_setup --org $WIOTP_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken "$WIOTP_GW_TOKEN" -cn 'edge-connector' --cloudDisableCertCheck true
 ```
-* Confirm that registration was successful:
+* Confirm that configuration was successful:
 ```bash
 hzn node list | jq .configstate.state     # should show the state of "configured"
 ```
@@ -192,7 +211,7 @@ hzn node list | jq .configstate.state     # should show the state of "configured
 wiotp_gwrlac_grp_add_device $WIOTP_ORG_ID "$WIOTP_API_KEY" "$WIOTP_API_TOKEN" $WIOTP_GW_TYPE $WIOTP_GW_ID $WIOTP_GW_TYPE $WIOTP_GW_ID
 ```
 
-## Observe the CPU usage workload running
+## Verify that workloads are starting
 After a short while, usually within just a minute or two (but rarely it could take up to 10 minutes) the AgBots in the IBM Cloud will discover your Edge Node and offer to establish a formal agreement to collaborate.  If your Edge Node accepts the offer an agreement will be formed.
 * Verify that 2 agreements were made for the "core-iot workload" and the CPU usage example "cpu2wiotp".  Each agreement in the output should indicate an "agreement_finalized_time" and eventually an "agreement_execution_start_time".
 ```bash
@@ -218,18 +237,18 @@ grep 'Error verifying deployment signature' /var/log/syslog
 ```bash
 hzn agreement list -r | jq .  # see agreement_terminated_time, terminated_description
 ```
-* Manually verify that the gateway can send data to the cloud via the local IoT-Core edge connector. Run the mosquitto_sub command in another shell:
 
-```bash
-mosquitto_sub -v -h $WIOTP_ORG_ID.messaging.internetofthings.ibmcloud.com -p 8883 -i "a:$WIOTP_ORG_ID:myappid" -u "$WIOTP_API_KEY" -P "$WIOTP_API_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json
-
-mosquitto_pub -h localhost -p 8883 -i "g:$WIOTP_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID" -u "use-token-auth" -P "$WIOTP_GW_TOKEN" --cafile /var/wiotp-edge/persist/dc/ca/ca.pem -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json -m '{"message": "Hello from the edge"}' -d
-```
-
-* At this point you should be able to verify that your Workload is sending data to the Watson IoT Platform in one of two ways:
+## Observe the CPU usage workload running
+* Within a few minutes after all the docker containers are started, you should be able to verify that your Workload is sending data to the Watson IoT Platform in one of two ways:
   * Return to the Watson IoT Platform web pages (in Devices, select your Gateway instance, and scroll down to view events). You should see small JSON MQTT messages sent to your gateway object in the WIoTP cloud like: `{"cpu":1.49}`
   * Or, use the mosquitto_sub command previously shown in this guide
-* If you don't see MQTT messages coming from your edge node, look at the CPU usage Workload log messages for errors:
+To subscribe to the CPU usage messages, make sure you run this command in a shell that has set the environment variables mentioned earlier in this guide:
+```bash
+mosquitto_sub -v -h $WIOTP_ORG_ID.messaging.internetofthings.ibmcloud.com -p 8883 -i "a:$WIOTP_ORG_ID:myappid" -u "$WIOTP_API_KEY" -P "$WIOTP_API_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json
+```
+You should see the "Hello, world." message appear in the output of the shell.
+
+* If you don't see MQTT messages coming from your Edge node, look at the CPU usage Workload log messages for errors:
 ```bash
 grep '_cpu2wiotp\[' /var/log/syslog
 ```
