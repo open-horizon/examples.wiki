@@ -10,6 +10,19 @@ The figure below shows the interfaces provided to expose state, and the recommen
 
 [[/images/Visibility.png|Visibility Interfaces]]
 Figure 1: Some of the interfaces available for exposing the state of the system. 
+Note that on Edge Nodes that have Horizon installed, the `hzn` command is probably the most useful tool you will have for debugging issues with the local Horizon Agent and the Horizon Exchange in the cloud.  Mostly the "hzn" command is a wrapper for the HTTP REST APIs provided, to simplify access to the information.  On nodes where the Horizon packages are not supported or not installed, you can directly use the HTTP REST APIs instead (e.g., using "curl" or other CLI utilities, or by writing a program in a language that supports REST queries well).  Similarly, the Watson IoT Platform provides a wide array of graphical web pages to make access convenient for human users, but there is also an HTTP REST API you can use directly.
+
+The complete documentation for the Horizon Exchange's REST API is here:
+
+ * [https://exchange.bluehorizon.network/api/api](https://exchange.bluehorizon.network/api/api)
+
+The documentation for the Horizon Agent REST API is here:
+
+ * [https://github.com/open-horizon/anax/blob/master/doc/api.md])https://github.com/open-horizon/anax/blob/master/doc/api.md)
+
+The documentation for the Watson IoT Platform REST API is here:
+
+ * [https://console.bluemix.net/docs/services/IoT/devices/api.html#api](https://console.bluemix.net/docs/services/IoT/devices/api.html#api)
 
 The remainder of this document will ask questions about the state of your system.  You will find a brief discussion about why the answer to each question is relevant, and then a detailed guide showing you how to determine the answer within your system.
 
@@ -77,7 +90,7 @@ In another shell you could then publish to the cloud with a cammand similar to t
 mosquitto_pub -h $WIOTP_ORG_ID.messaging$WIOTP_TEST_ENV.internetofthings.ibmcloud.com -p 8883 -i "g:$WIOTP_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID" -u "use-token-auth" -P "$WIOTP_GW_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json -m '{"message": "Hello, world."}'
 ```
 
-WHen you do that you should soon thereafter see the "Hello, world." message in the shell where you are subscribed.
+When you do that you should soon thereafter see the "Hello, world." message in the shell where you are subscribed.
 
 You should also be ible to see messages arriving in the Watson IoT Platform grphicl web pages, as detailed in the next question below.
 
@@ -99,7 +112,7 @@ To verify your container image names and versions, go to [https://hub.docker.com
 
 * **Did you successfully publish your containers to the Horizon Exchange?**
 
-The Horizon Exchange is the central warehouse for metadata about your published code for your Edge Nodes.  If you have not signed and published your code to the Horizon Exchange then it canno be pulled down to your edge nodes, verified, and run.  So it is useful to verify that your microservice container and workload container publications were successful.
+The Horizon Exchange is the central warehouse for metadata about your published code for your Edge Nodes.  If you have not signed and published your code to the Horizon Exchange then it cannot be pulled down to your edge nodes, verified, and run.  So it is useful to verify that your microservice container and workload container publications were successful.
 
 If you have a Horizon edge node where you have already run "wiotp_agent_setup", you can do this with the following "hzn" command (providing your own values for the environment variables of course):
 
@@ -107,11 +120,7 @@ If you have a Horizon edge node where you have already run "wiotp_agent_setup", 
 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" microservice list -o $WIOTP_ORG_ID
 ```
 
-The "hzn exchange ..." commands simply wrap the Horizon Exchange HTTP REST API for user convenience.  If you don't have Horizon installed on an Edge Node and therefore cannot use the "hzn" command, you can instead use the REST API directly.  The full documentation for this REST API is here:
-
- * [https://exchange.bluehorizon.network/api/api](https://exchange.bluehorizon.network/api/api)
-
-A "curl" comand with the following form will retrieve the list of microservices published to the exchange for your organization (be sure to set the appropriate environment variable values first):
+If you don't have Horizon installed and therefore cannot use the "hzn" command, you can instead use the REST API directly.  For example, a "curl" comand with the following form will retrieve the list of microservices published to the exchange for your organization (be sure to set the appropriate environment variable values first):
 
 ```
 curl -sS -w "%{http_code}" -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" https://$WIOTP_ORG_ID.internetofthings.ibmcloud.com/api/v0002/edge/orgs/0ayswk/microservices | jq .
@@ -128,19 +137,43 @@ curl -sS -w "%{http_code}" -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" https://$WIOTP_O
 If you have a Horizon edge node where you have already run "wiotp_agent_setup", you can verify that your microservice deployment signatures are valid with an "hzn" command of the following format (providing your own values for the environment variables of course):
 
 ```
-hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" microservice verify -o $WIOTP_ORG_ID -k $PUBLIC_KEY_FILE ${MICROSERVICE_UUID}_${MICROSERVICE_VERSION}_${MICROSERVICE_ARCHITECTURE}
+hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" microservice verify -o $WIOTP_ORG_ID -k $PUBLIC_KEY_FILE internetofthings.ibmcloud.com-microservices-${MICROSERVICE_NAME}_${MICROSERVICE_VERSION}_${MICROSERVICE_ARCHITECTURE}
 
 ```
 
 Similarly, the command below can be used to validate your workload deployments:
 
 ```
-hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload verify -o $WIOTP_ORG_ID -k $PUBLIC_KEY_FILE ${WORKLOAD_UUID}_${WORKLOAD_VERSION}_${WORKLOAD_ARCHITECTURE}
+hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload verify -o $WIOTP_ORG_ID -k $PUBLIC_KEY_FILE internetofthings.ibmcloud.com-microservices-${WORKLOAD_NAME}_${WORKLOAD_VERSION}_${WORKLOAD_ARCHITECTURE}
 ```
 
 * **Is the deployment information for your containers correct (e.g., docker run arguments that provide access to hardware device paths)?**
 
-If you have a Horizon edge node where you have already run "wiotp_agent_setup", you can get your containers' deployment information by pulling their listing from the Horizon Exchange with an "hzn" command of the following form (providing your own values for the environment variables of course):
+If you have a Horizon edge node where you have already run "wiotp_agent_setup", you can get your containers' deployment information by pulling their listings from the Horizon Exchange with an "hzn" command of the following form (providing your own values for the environment variables of course).  In the output that results from these commands, check the "deployment" field.
+
+For microservices:
+
+```
+ hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" microservice list -o $WIOTP_ORG_ID internetofthings.ibmcloud.com-microservices-${MICROSERVICE_NAME}_${MICROSERVICE_VERSION}_${MICROSERVICE_ARCHITECTURE} | jq .
+
+```
+
+For workloads:
+
+```
+ hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload list -o $WIOTP_ORG_ID internetofthings.ibmcloud.com-microservices-${WORKLOAD_NAME}_${WORKLOAD_VERSION}_${WORKLOAD_ARCHITECTURE} | jq .
+
+```
+
+Similarly you can get this information directly from the exchange using somthing like this:
+
+```
+curl -sS -w "%{http_code}" -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" https://$WIOTP_ORG_ID.internetofthings.ibmcloud.com/api/v0002/edge/orgs/$WIOTP_ORG_ID/patterns/$WIOTP_GW_TYPE | jq .
+```
+
+* **Does the deployment Pattern you published contain all of the expected workloads and versions?**
+
+If you have a Horizon edge node where you have already run "wiotp_agent_setup", you can get your containers' deployment pattern details by pulling its listing from the Horizon Exchange with an "hzn" command of the following form (providing your own values for the environment variables of course):
 
 ```
 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" pattern list -o $WIOTP_ORG_ID $WIOTP_GW_TYPE | jq .
@@ -152,8 +185,6 @@ Similarly you can get this information directly from the exchange using somthing
 ```
 curl -sS -w "%{http_code}" -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" https://$WIOTP_ORG_ID.internetofthings.ibmcloud.com/api/v0002/edge/orgs/$WIOTP_ORG_ID/patterns/$WIOTP_GW_TYPE | jq .
 ```
-
-* **Does the deployment Pattern you published contain all of the expected workloads and versions?**
 
 ## Edge Troubleshooting
 
