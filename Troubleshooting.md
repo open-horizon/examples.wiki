@@ -18,7 +18,7 @@ The complete documentation for the Horizon Exchange's REST API is here:
 
 The documentation for the Horizon Agent REST API is here:
 
- * [https://github.com/open-horizon/anax/blob/master/doc/api.md])https://github.com/open-horizon/anax/blob/master/doc/api.md)
+ * [https://github.com/open-horizon/anax/blob/master/doc/api.md](https://github.com/open-horizon/anax/blob/master/doc/api.md)
 
 The documentation for the Watson IoT Platform REST API is here:
 
