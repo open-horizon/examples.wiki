@@ -326,10 +326,7 @@ docker ps
 ```
 you can see how long each of the containers has been running.  If, over time, you observe your containers restarting, you should check the logs of your containers for errors.
 
-If you have configured indivudual workload logging as described in the detailed version of the [Developer Guide](https://github.com/open-horizon/examples/wiki/Edge-Developer-Guide#configuring-individual-logging-for-each-workload), then you can use the command below to inspect the logs of your workload (replace YOURWORKLOAD with your workload, of course):
-```
-docker logs YOURWORKLOAD
-```
+If you have configured indivudual workload logging as described in the detailed version of the [Developer Guide](https://github.com/open-horizon/examples/wiki/Edge-Developer-Guide#configuring-individual-logging-for-each-workload), then your containers will each log into a separate file in ```/var/log/workload/```.  Use the ```docker ps``` command to find the full names of your containers, then look for a file of that name, with a ".log" suffix, in thid directory.
 
 If you have not done that configuration, then your workload is logging to syslog along with everything else, so you will need to search for its output in "/var/log/syslog", e.g.:
 ```
@@ -338,13 +335,63 @@ grep YOURWORKLOADNAME /var/log/syslog
 
 * **Are the containers docker-networked as expected (e.g., to enable access to required microservices)?**
 
+You can view the docker virtual networks that are active on your Edge node with the command below:
+```
+docker network list
+```
+To get more information about any of those networks you can use the ```docker inspect X``` command where "X" is the network you wish to inspect.  In the output of that command you will see all of he containers that are running on that virtual network.
+
+You may also wish to run ```docker inspect Y``` on each conatiner (Y) to get more information.  Specifically look in "NetworkSettings" then inside that, find "Networks" then in there you should see the relevant network ID string, and information about how this container is represented on the network, including its "IPAddress", and the list of network "Aliases" that it has on this network.  The latter is important because those alias names are available to all of the containers on this virtual network, and they are typically how the containers in your code deployment pattern will discover each other on the virtual network.  For example, you might name your service "myservice", then other containers should be able to use that name directly to access it on the network, e.g.: ```ping myservice```.
+
+The alias name of your container is specified in the "deployment" field of its microservcie definition file (the one that you pass to the "hzn exchange microservcie publish" command).
+
+The [docker command reference](https://docs.docker.com/engine/reference/commandline/docker/#child-commands) contains more detailed information about the commands supported by the docker command line interface.
+
 * **Within the context of your container (e.g., using "docker exec ...") are your dependency containers (i.e., required microservices) reachable?**
+
+It is useful to enter the context of your running container to troubleshoot issues at runtime.  The "docker exec" command facilitates this.  Use the "docker ps" command to find the identifier of your running container, then use a command similar to this to enter its context (replacing CONTAINERID with your container's identifier:
+```
+docker exec -it CONTAINERID /bin/sh
+```
+
+If you container contains bash (many do not) then you may wish to specify "/bin/bash" at the end of the above command instead.
+
+The [docker command reference](https://docs.docker.com/engine/reference/commandline/docker/#child-commands) contains more detailed information about the commands supported by the docker command line interface.
 
 * **Are you able to manually subscribe/publish to the Watson IoT Platform cloud MQTT for your organization, using your Device, Gateway, or App (API Key) credentials?**
 
+If your container is having trouble publishing to the Watson IoT Platform in the cloud, you can work on debugging this by executing host commands on yoour Edge Node.  For example, if you configure the shell environment variables used below, this command will subscribe to your event stream from the Watson IoT Platform.
+```
+mosquitto_sub -v -h $WIOTP_ORG_ID.messaging$WIOTP_TEST_ENV.internetofthings.ibmcloud.com -p 8883 -i "a:$WIOTP_ORG_ID:myappid" -u "$WIOTP_API_KEY" -P "$WIOTP_API_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json
+```
+That command will block, awaiting messages on that stream.  Any events posted to that stream will then appear in that terminal.
+
+Similarly, the command below will publish a message to your event stream in the Watson IoT Platform cloud:
+```
+mosquitto_pub -h $WIOTP_ORG_ID.messaging$WIOTP_TEST_ENV.internetofthings.ibmcloud.com -p 8883 -i "g:$WIOTP_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID" -u "use-token-auth" -P "$WIOTP_GW_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json -m '{"message": "Hello, world."}'
+```
+If you run the above "mosquitto_pub" command in another terminal, and if the "mosquitto_sub" command shown above was still running in the first terminal when you did the "mosquittp_pub" command then you would see the message you published being echoed back into the subscribed terminal.
+
 * **Are you able to manually subscribe/publish to the local Watson IoT Platform MQTT broker (running in the core-iot containers on your Edge Node)?**
+
+In the previous example, the host target (passed after "-h") is your Watson IoT Platform organization URL in the cloud.  However, Edge Node applications will usually communicate with the **local** MQTT broker on the Edge Node instead.  This local broker requires simpler authentication, because it only accepts local connections.  The local broker also implements a basic "store-and-forward" architecture that will cache your messages locally whenever there is a network outage on the Edge Node (reliable network communications is a common problem with small edge devices).
+
+To verify that you can communicate through the **local** MQTT broker you can publish a message with a command of this form:
+```
+mosquitto_pub -h localhost -p 8883 -i "g:$WIOTP_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID" -u "use-token-auth" -P "$WIOTP_GW_TOKEN" --cafile /var/wiotp-edge/persist/dc/ca/ca.pem -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json -m '{"message": "Hello from the edge"}' -d
+```
+
+Notice that "-h localhost" was used here.
+
+Inside your container, which is attached to the same docker network as the core-iot services, you would instead use "-h edge-connector" to send your message.
 
 * **Are your user-defined containers emitting error messages to the log?**
 
+If you have configured indivudual workload logging as described in the detailed version of the [Developer Guide](https://github.com/open-horizon/examples/wiki/Edge-Developer-Guide#configuring-individual-logging-for-each-workload), then your containers will each log into a separate file in ```/var/log/workload/```.  Use the ```docker ps``` command to find the full names of your containers, then look for a file of that name, with a ".log" suffix, in thid directory.
+
+If you have not done that configuration, then your workload is logging to syslog along with everything else, so you will need to search for its output in "/var/log/syslog", e.g., replacing YOURWORKLOAD below with the name of your container:
+```
+grep YOURWORKLOAD /var/log/syslog
+```
 
 
