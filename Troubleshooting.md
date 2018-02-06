@@ -87,7 +87,7 @@ mosquitto_sub -v -h $WIOTP_ORG_ID.messaging$WIOTP_TEST_ENV.internetofthings.ibmc
 
 That subscribe command should block indefinitiely, waiting for publications and showing them whenever they are receieved.
 
-In another shell you could then publish to the cloud with a cammand similar to the folowing:
+In another shell you could then publish to the cloud with a command similar to the folowing:
 
 ```
 mosquitto_pub -h $WIOTP_ORG_ID.messaging$WIOTP_TEST_ENV.internetofthings.ibmcloud.com -p 8883 -i "g:$WIOTP_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID" -u "use-token-auth" -P "$WIOTP_GW_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json -m '{"message": "Hello, world."}'
@@ -95,7 +95,7 @@ mosquitto_pub -h $WIOTP_ORG_ID.messaging$WIOTP_TEST_ENV.internetofthings.ibmclou
 
 When you do that you should soon thereafter see the "Hello, world." message in the shell where you are subscribed.
 
-You should also be ible to see messages arriving in the Watson IoT Platform grphicl web pages, as detailed in the next question below.
+You should also be able to see messages arriving in the Watson IoT Platform graphical web pages, as detailed in the next question below.
 
 * **Is your edge node's data being received in the Watson IoT Platform?**
 
