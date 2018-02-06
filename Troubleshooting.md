@@ -372,9 +372,9 @@ mosquitto_pub -h $WIOTP_ORG_ID.messaging$WIOTP_TEST_ENV.internetofthings.ibmclou
 ```
 If you run the above "mosquitto_pub" command in another terminal, and if the "mosquitto_sub" command shown above was still running in the first terminal when you did the "mosquittp_pub" command then you would see the message you published being echoed back into the subscribed terminal.
 
-* **Are you able to manually subscribe/publish to the local Watson IoT Platform MQTT broker (running in the core-iot containers on your Edge Node)?**
+* **Are you able to manually publish to the local Watson IoT Platform MQTT broker (running in the core-iot containers on your Edge Node)?**
 
-In the previous example, the host target (passed after "-h") is your Watson IoT Platform organization URL in the cloud.  However, Edge Node applications will usually communicate with the **local** MQTT broker on the Edge Node instead.  This local broker requires simpler authentication, because it only accepts local connections.  The local broker also implements a basic "store-and-forward" architecture that will cache your messages locally whenever there is a network outage on the Edge Node (reliable network communications is a common problem with small edge devices).
+In the previous example, the host target (passed after "-h" in the "mosquitto_pub" command) is your Watson IoT Platform organization URL in the cloud.  However, Edge Node applications will usually communicate with the **local** MQTT broker on the Edge Node instead.  This local broker requires simpler authentication, because it only accepts local connections.  The local broker also implements a basic "store-and-forward" architecture that will cache your messages locally whenever there is a network outage on the Edge Node (reliable network communications is a common problem with small edge devices).
 
 To verify that you can communicate through the **local** MQTT broker you can publish a message with a command of this form:
 ```
