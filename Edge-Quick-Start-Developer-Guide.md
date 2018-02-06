@@ -116,7 +116,7 @@ Now register your node onto the Edge system and verify that it is connected prop
 * **If you have run thru this document before** on this machine, do this to clean up:
 ```
 hzn exchange -o $WIOTP_ORG_ID -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" pattern removeworkload $WIOTP_GW_TYPE $WIOTP_ORG_ID https://internetofthings.ibmcloud.com/workloads/cpu2wiotp $ARCH2
-cp /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template.orig /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template
+sudo cp /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template.orig /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template
 hzn unregister -f
 ```
 * Register the node and start the local Watson IoT Platform agent:
@@ -239,7 +239,7 @@ Now that your Workload is part of the deployment Pattern for your Gateway type, 
 
 * Add to the existing a Pattern input file.  This file is found at, "/etc/wiotp-edge/hznEdgeCoreIoTInput.json.template".  Begin by saving the original somewhere safe in case you need to redo this step.
 ```
-cp /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template.orig
+sudo cp /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template.orig
 ```
 * If you pulled the example code, the command below will generate an appropriate Pattern input file from your environment variables:
 ```
