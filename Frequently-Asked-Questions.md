@@ -101,7 +101,7 @@ Once an agreement is finalized, the corresponding containers should begin runnin
 
 Once the containers for the agreement are downloaded and verified, an appropriate docker network will be created for them and they will be run.  That step also typically takes only seconds.  Once the containers are running, you will be able to see them listed in the "docker ps" output.
 
-### **Something went wrong!  How can I completely remove the software and everything else related to Edge with WIoTP from mmy host, so I can restart the Quick Start Developer Guide from the beginning?**
+### **Something went wrong!  How can I completely remove the software and everything else related to Edge with WIoTP from my host, so I can restart the Quick Start Developer Guide from the beginning?**
 
 If you have already registered your Edge Node, it is best to begin by unregistering it and removing it from the Horizon Registry:
 ```
