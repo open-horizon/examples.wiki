@@ -37,13 +37,13 @@ Figure 2: Questions the developer can use to diagnose problems in the system.
 
 ## Cloud Troubleshooting
 
-* **Is your IBM Cloud User account setup correctly?**
+### **Is your IBM Cloud User account setup correctly?**
 
 Of course you need an IBM Cloud account to do anything in the IBM Watson IoT Platform.  You can verify your IBM Cloud credentials by logging in here: [https://console.bluemix.net/](https://console.bluemix.net/)
 
 Note that although the IBM cloud provides a free tier of access, there are limits in that tier.  If you exahaust what is available in the free tier you will need to transition to a paid account and provide payment details.
 
-* **Have you successfully provisioned a Watson IoT Platform service instance?**
+### **Have you successfully provisioned a Watson IoT Platform service instance?**
 
 A Watson IoT Platform servcie instance must be provisioned in order to enable the cloud side MQTT broker for your organization, and Horizon agbots for yourEdge Node deployment patterns.  If you have not already done so, you can provision a servcie instance, here:
 
@@ -53,7 +53,7 @@ If you already have a Watson IoT Platform organization service instance configur
 
  * [https://ORGID.internetofthings.ibmcloud.com/dashboard](https://ORGID.internetofthings.ibmcloud.com/dashboard)
 
-* **Do you have appropriate access to your organization within the Watson IoT Platform?**
+### **Do you have appropriate access to your organization within the Watson IoT Platform?**
 
 As noted under the previous question, once you login you should be able to access your organization using a URL of the form below (replacing "ORGID" with your 6-character organization ID).
 
@@ -61,7 +61,7 @@ As noted under the previous question, once you login you should be able to acces
 
 That should take you to your organization's dashboard page.  There you can select "Members" in the left menu panel and see a list of all of the people with access to your organization, and the "roles" they have been assigned.  If you tap the "Roles" tab at the top of the panel presented, you can view all of the permissions granted to each role.  If you or another member does not have the permissions they require, someone with the Administrator role can modify their access role.
 
-* **Have you correctly configured Device, Gateway, and App (i.e., API Key) credentials in the Watson IoT Platform?**
+### **Have you correctly configured Device, Gateway, and App (i.e., API Key) credentials in the Watson IoT Platform?**
 
 The [Developer Guide](https://github.com/open-horizon/examples/wiki/Edge-Developer-Guide) contains a detailed walkthrough showing how to enable the experimental edge capabailities switches (2 of them) and define various types, instances and tokens for access.  Although the tokens cannot be viewed in the Watson IoT Platform graphical web pages after they have been set, everythign else can be checked using the menus on the left of your organization's dashboard page.
 
@@ -69,7 +69,7 @@ Tap "Devices" in the left menu panel to see the device instances you have create
 
 You can also verify your Device, Gateway, and App credentials using MQTT.  This is shown in the next question below.
 
-* **Are you able to subscribe and publish to your organization's MQTT instance in Watson IoT Platform?**
+### **Are you able to subscribe and publish to your organization's MQTT instance in Watson IoT Platform?**
 
 Subscribing and publishing to the Watson IoT Platform MQTT instance for your organization is a good way to verify that your credentials are correct and that your service instance is running in the cloud.
 
@@ -97,7 +97,7 @@ When you do that you should soon thereafter see the "Hello, world." message in t
 
 You should also be able to see messages arriving in the Watson IoT Platform graphical web pages, as detailed in the next question below.
 
-* **Is your edge node's data being received in the Watson IoT Platform?**
+### **Is your edge node's data being received in the Watson IoT Platform?**
 
 You should be able to go to your organizations dashboard URL, tap on Devices, then select your device or gateway, and tap the "Recent Events" tab, and there you will be able to observe message as they are received becuase these web pages subscribe to the same topic used in the previous question.
 
@@ -107,13 +107,13 @@ So just like in the question above, use the "mosquitto_pub" command to send some
 mosquitto_pub -h $WIOTP_ORG_ID.messaging$WIOTP_TEST_ENV.internetofthings.ibmcloud.com -p 8883 -i "g:$WIOTP_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID" -u "use-token-auth" -P "$WIOTP_GW_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json -m '{"message": "Hello, world."}'
 ```
 
-* **Were your containers successfully pushed to your docker registry?**
+### **Were your containers successfully pushed to your docker registry?**
 
 Your normal development process will be to build and tag your container images, then login to Docker Hub, and push them.  It is a good idea to then go to Docker Hub to verify that your container images are in Docker Hub and named and versioned as you intended.
 
 To verify your container image names and versions, go to [https://hub.docker.com/](https://hub.docker.com/), then login to your user account and review your "Repositories".
 
-* **Did you successfully publish your containers to the Horizon Exchange?**
+### **Did you successfully publish your containers to the Horizon Exchange?**
 
 The Horizon Exchange is the central warehouse for metadata about your published code for your Edge Nodes.  If you have not signed and published your code to the Horizon Exchange then it cannot be pulled down to your edge nodes, verified, and run.  So it is useful to verify that your microservice container and workload container publications were successful.
 
@@ -135,7 +135,7 @@ Similarly, the command below will retrieve the list of your published workloads:
 curl -sS -w "%{http_code}" -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" https://$WIOTP_ORG_ID.internetofthings.ibmcloud.com/api/v0002/edge/orgs/0ayswk/microservices | jq .
 ```
 
-* **Are you able to use your public key to verify the signatures of the containers you published?**
+### **Are you able to use your public key to verify the signatures of the containers you published?**
 
 If you have a Horizon edge node where you have already run "wiotp_agent_setup", you can verify that your microservice deployment signatures are valid with an "hzn" command of the following format (providing your own values for the environment variables of course):
 
@@ -150,7 +150,7 @@ Similarly, the command below can be used to validate your workload deployments:
 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload verify -o $WIOTP_ORG_ID -k $PUBLIC_KEY_FILE internetofthings.ibmcloud.com-microservices-${WORKLOAD_NAME}_${WORKLOAD_VERSION}_${WORKLOAD_ARCHITECTURE}
 ```
 
-* **Is the deployment information for your containers correct (e.g., docker run arguments that provide access to hardware device paths)?**
+### **Is the deployment information for your containers correct (e.g., docker run arguments that provide access to hardware device paths)?**
 
 If you have a Horizon edge node where you have already run "wiotp_agent_setup", you can get your containers' deployment information by pulling their listings from the Horizon Exchange with an "hzn" command of the following form (providing your own values for the environment variables of course).  In the output that results from these commands, check the "deployment" field.
 
@@ -174,7 +174,7 @@ Similarly you can get this information directly from the exchange using somthing
 curl -sS -w "%{http_code}" -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" https://$WIOTP_ORG_ID.internetofthings.ibmcloud.com/api/v0002/edge/orgs/$WIOTP_ORG_ID/patterns/$WIOTP_GW_TYPE | jq .
 ```
 
-* **Does the deployment Pattern you published contain all of the expected workloads and versions?**
+### **Does the deployment Pattern you published contain all of the expected workloads and versions?**
 
 If you have a Horizon edge node where you have already run "wiotp_agent_setup", you can get your containers' deployment pattern details by pulling its listing from the Horizon Exchange with an "hzn" command of the following form (providing your own values for the environment variables of course):
 
@@ -191,7 +191,7 @@ curl -sS -w "%{http_code}" -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" https://$WIOTP_O
 
 ## Edge Troubleshooting
 
-* **Does the edge node have connectivity to external network resources?**
+### **Does the edge node have connectivity to external network resources?**
 
 Edge Nodes often have intermittent connectivity to the Internet, and Horizon with Watson IoT provides store-and-forward services to mititage this and ensure that data created when offline will be forwarded when connectivity is resumed.
 
@@ -205,7 +205,7 @@ ping 8.8.8.8
 
 If you are connected you should see successful echo replies shown from that command.
 
-* **Are the currently released versions of the Horizon packages installed?**
+### **Are the currently released versions of the Horizon packages installed?**
 
 You can check the versions of the horizon packages that are install by using the "dpkg" command, ash shown below:
 
@@ -215,7 +215,7 @@ dpkg -l horizon
 
 You should be using version "2.13.15" or later.
 
-* **Is the Horizon Agent currently up and running (active)?**
+### **Is the Horizon Agent currently up and running (active)?**
 
 You can check on the status of the Horizon Agent with the "systemctl" utility:
 
@@ -229,7 +229,7 @@ You should see a line similar to this in the output of the above command:
    Active: active (running) since Fri 2018-02-02 15:00:04 UTC; 2h 29min ago
 ```
 
-* **Is the edge node configured to interact with the correct Horizon exchange instance (internal users only)?**
+### **Is the edge node configured to interact with the correct Horizon exchange instance (internal users only)?**
 
 This troubleshooting tip only applies to internal users of Horizon who may be using the citizen scientist version of Horizon or may be running Horizon is development, testing, or staging environments not accessible by external users.
 
@@ -245,7 +245,7 @@ Once an Edge Node is registered with Horizon you can view the local Horizon Agen
 hzn node list | jq .configuration.exchange_api
 ```
 
-* **Is the edge node registered with the Horizon Exchange, and "configured" for the appropriate Pattern?**
+### **Is the edge node registered with the Horizon Exchange, and "configured" for the appropriate Pattern?**
 
 The command below provides complete status information about the node from the local Horizon Agent:
 
@@ -260,7 +260,7 @@ Note that you can also interact directly with the local Horizon Agent's HTTP RES
 curl -s http://localhost/status | jq .
 ```
 
-* **Which Horizon agreements are currently active?  Have any agreements been cancelled?**
+### **Which Horizon agreements are currently active?  Have any agreements been cancelled?**
 
 You can verify which agreements are currently active using the "hzn" command shown below:
 ```
@@ -289,7 +289,7 @@ A more generic way to search the Horizon Agent (anax) log for errors is to use a
 grep -E ' anax\[[0-9]+\]: E' /var/log/syslog
 ```
 
-* **Are the expected Watson IoT Platform "core-iot" container versions running?**
+### **Are the expected Watson IoT Platform "core-iot" container versions running?**
 
 The Watson IoT Platform "core-iot" containers are governed by the base agreement created after you run "wiotp_agent_setup".  At the time of writing there are 4 containers specified in this agreement.  You should begin by verifying that your Edge Node has a current agreement for the "edge-core-iot-workload".  The command below can be used to view your currently active agreements:
 ```
@@ -303,7 +303,7 @@ docker ps
 
 Eventually you should see the 4 core-iot containers running.  Note that it may take the Horizon Agent several minutes after the agreement is accepted before your containers can be downloaded, verified and run.  So be pateint.
 
-* **Are the expected user-defined container versions running?**
+### **Are the expected user-defined container versions running?**
 
 Similar to the above, your containers are governed by an agreement created after you added your workload to the base pattern, and you ran "wiotp_agent_setup".  You should begin by verifying that your Edge Node has a current agreement for your workload.  Note that this agreement is in addition to the "edge-core-iot-workload" (i.e., you should see 2 current agreements when you run the command below).
 
@@ -318,7 +318,7 @@ docker ps
 
 Again, note that it may take the Horizon Agent several minutes after the agreement is accepted before the corresponding containers are downloaded, verified and run.  So be pateint.
 
-* **Are the expected containers stable or are they "cycling" (e.g., failing and being restarted by the Horizon Agent)**
+### **Are the expected containers stable or are they "cycling" (e.g., failing and being restarted by the Horizon Agent)**
 
 When you run:
 ```
@@ -333,7 +333,7 @@ If you have not done that configuration, then your workload is logging to syslog
 grep YOURWORKLOADNAME /var/log/syslog
 ```
 
-* **Are the containers docker-networked as expected (e.g., to enable access to required microservices)?**
+### **Are the containers docker-networked as expected (e.g., to enable access to required microservices)?**
 
 You can view the docker virtual networks that are active on your Edge node with the command below:
 ```
@@ -347,7 +347,7 @@ The alias name of your container is specified in the "deployment" field of its m
 
 The [docker command reference](https://docs.docker.com/engine/reference/commandline/docker/#child-commands) contains more detailed information about the commands supported by the docker command line interface.
 
-* **Within the context of your container (e.g., using "docker exec ...") are your dependency containers (i.e., required microservices) reachable?**
+### **Within the context of your container (e.g., using "docker exec ...") are your dependency containers (i.e., required microservices) reachable?**
 
 It is useful to enter the context of your running container to troubleshoot issues at runtime.  The "docker exec" command facilitates this.  Use the "docker ps" command to find the identifier of your running container, then use a command similar to this to enter its context (replacing CONTAINERID with your container's identifier:
 ```
@@ -358,7 +358,7 @@ If you container contains bash (many do not) then you may wish to specify "/bin/
 
 The [docker command reference](https://docs.docker.com/engine/reference/commandline/docker/#child-commands) contains more detailed information about the commands supported by the docker command line interface.
 
-* **Are you able to manually subscribe/publish to the Watson IoT Platform cloud MQTT for your organization, using your Device, Gateway, or App (API Key) credentials?**
+### **Are you able to manually subscribe/publish to the Watson IoT Platform cloud MQTT for your organization, using your Device, Gateway, or App (API Key) credentials?**
 
 If your container is having trouble publishing to the Watson IoT Platform in the cloud, you can work on debugging this by executing host commands on yoour Edge Node.  For example, if you configure the shell environment variables used below, this command will subscribe to your event stream from the Watson IoT Platform.
 ```
@@ -372,7 +372,7 @@ mosquitto_pub -h $WIOTP_ORG_ID.messaging$WIOTP_TEST_ENV.internetofthings.ibmclou
 ```
 If you run the above "mosquitto_pub" command in another terminal, and if the "mosquitto_sub" command shown above was still running in the first terminal when you did the "mosquittp_pub" command then you would see the message you published being echoed back into the subscribed terminal.
 
-* **Are you able to manually publish to the local Watson IoT Platform MQTT broker (running in the core-iot containers on your Edge Node)?**
+### **Are you able to manually publish to the local Watson IoT Platform MQTT broker (running in the core-iot containers on your Edge Node)?**
 
 In the previous example, the host target (passed after "-h" in the "mosquitto_pub" command) is your Watson IoT Platform organization URL in the cloud.  However, Edge Node applications will usually communicate with the **local** MQTT broker on the Edge Node instead.  This local broker requires simpler authentication, because it only accepts local connections.  The local broker also implements a basic "store-and-forward" architecture that will cache your messages locally whenever there is a network outage on the Edge Node (reliable network communications is a common problem with small edge devices).
 
@@ -385,7 +385,7 @@ Notice that "-h localhost" was used here.
 
 Inside your container, which is attached to the same docker network as the core-iot services, you would instead use "-h edge-connector" to send your message.
 
-* **Are your user-defined containers emitting error messages to the log?**
+### **Are your user-defined containers emitting error messages to the log?**
 
 If you have configured indivudual workload logging as described in the detailed version of the [Developer Guide](https://github.com/open-horizon/examples/wiki/Edge-Developer-Guide#configuring-individual-logging-for-each-workload), then your containers will each log into a separate file in ```/var/log/workload/```.  Use the ```docker ps``` command to find the full names of your containers, then look for a file of that name, with a ".log" suffix, in thid directory.
 
