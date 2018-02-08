@@ -36,11 +36,11 @@ Soon after each Edge Node is registered, a Horizon AgBot should discover it and 
 
 * **What Edge Node hardware platforms does Edge with WIoTP support?**
 
-Currently debian package binaries for Edge with Watson IoT are provided for armhf (e.g., Raspberry Pi, ARM 32bit), ARM-64bit, x86-32bit, x86-64bit, and power8 architectures.
+Currently debian package binaries for Edge with Watson IoT are provided for armhf (e.g., Raspberry Pi, ARM 32bit), ARM-64bit, and x86-64bit architectures).
 
 * **Can I run any Linux distro on my Edge Nodes usign Edge with WIoTP?**
 
-Yes, and no.  You may develop your software to run on any modern Linux distro within your docker container.  That is, you may base your docker container on any of the distros available for your architecture using the dockerfile FROM statement.  However, the Horizon software is currently only provided as a debian package.  The Edge Node host must therefore natively run a suitable debian variant (e.g., debian, ubuntu, raspbian, etc.).
+Yes, and no.  You may develop your software to run on any modern Linux distro within your docker container.  That is, you may base your docker container on any of the distros available for your architecture using the dockerfile FROM statement.  However, the Horizon software is currently only provided as a debian package.  The Edge Node host must therefore natively run a suitable debian variant (e.g., debian, ubuntu, raspbian, etc.).  That is, your code can run in any Linux distro context on top of the host's kernel inside your container, while the host will be beside your code running a debian variant on top of that kernel.
 
 * **Which programming languages and evironments does Edge with WIoTP support?**
 
