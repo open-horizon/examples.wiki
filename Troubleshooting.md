@@ -76,7 +76,7 @@ Subscribing and publishing to the Watson IoT Platform MQTT instance for your org
 An easy way to do this is to install the "mosquitto-clients package, e.g.:
 
 ```
-sudo apt-get instaol -y mosquitto-clients
+sudo apt-get install -y mosquitto-clients
 ```
 
 After installing that package you should be able to subscribe using a command similar to the one shown below (but with your credentials replacing the environment variable references shown here:
