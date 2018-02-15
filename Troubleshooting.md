@@ -318,6 +318,12 @@ docker ps
 
 Again, note that it may take the Horizon Agent several minutes after the agreement is accepted before the corresponding containers are downloaded, verified and run.  So be pateint.
 
+The commands below can also be used to query the local Horizon Agent about the currently active (corresponding to currently active agreements) and inactive containers, respectively:
+```
+curl -s http://localhost/microservice | jq '.instances.active'
+curl -s http://localhost/microservice | jq '.instances.archived'
+```
+
 ### **Are the expected containers stable or are they "cycling" (e.g., failing and being restarted by the Horizon Agent)**
 
 When you run:
