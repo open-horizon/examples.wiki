@@ -147,12 +147,8 @@ hzn unregister -f
 ```
 wiotp_agent_setup --org $HZN_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken "$WIOTP_GW_TOKEN" -cn 'edge-connector' --cloudDisableCertCheck true
 ```
-* Confirm that registration was successful:
-```
-hzn node list | jq .configstate.state     # should show the state of "configured"
-```
-After a short while, usually within just a minute or two (but rarely it could take up to 10 minutes) the AgBots in the IBM Cloud will discover your Edge Node and offer to establish a formal agreement to collaborate.  If your Edge Node accepts the offer an agreement will be formed.
-* Verify that an agreement was made for the "core-iot workload".  The output should indicate an "agreement_finalized_time" and eventually an "agreement_execution_start_time" should also be populated.
+After a short while, usually within just a minute or two (but rarely it could take up to 10 minutes) the Horizon Agreement Bots (AgBots) in the IBM Cloud will discover your Edge Node and establish an agreement with it to run the WIoTP Core-IoT workload.
+* Verify that an agreement was made for the core-iot workload.  The output should indicate an `agreement_finalized_time` and eventually an `agreement_execution_start_time` should also be populated.
 ```
 hzn agreement list | jq . 
 ```
