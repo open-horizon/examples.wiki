@@ -1,6 +1,6 @@
 # Edge Quick Start Developer Guide
 
-This Developer Guide provides a concise description of the process for developing. testing and deploying user-developed code in the Edge environment by walking through the deployment of some example code.
+This Developer Guide provides a concise description of the process for developing, testing, and deploying user-developed code to the Edge environment by walking through the deployment of some example code.
 
 Please note that a more technically detailed "Developer Guide" is available here:
 * [https://github.com/open-horizon/examples/wiki/Edge-Developer-Guide](https://github.com/open-horizon/examples/wiki/Edge-Developer-Guide)
@@ -85,17 +85,13 @@ EOF
 ```
 apt update && apt install -y horizon-wiotp mosquitto-clients curl wget gettext make
 ```
-* Make sure the horizon package version shown at the bottom of the above step is "2.13.15" or later
+* Make sure the horizon package version shown at the bottom of the above step is "2.15.2" or later
 
 For the rest of the guide you will not require root privileges, so you may optionally exit now from the root privileged shell you created above
 
 * The remaining commands shown in this document expect you to have the following set of environment variables set in your Linux shell environment.  Begin by putting this content into a file, then replace the placeholder variable values below with values appropriate for your situation (e.g., look for values containing "my" or for comments on appropriate values below).  Then source this file (e.g., "source myfile"):
 
 ```
-# These first two are used for internal testing only -- please leave them empty
-export WIOTP_TEST_ENV=''
-export WIOTP_TEST_ENV2=''
-
 # These values contain the credentials you created earlier in the Watson IoT Platform web GUI
 export WIOTP_ORG_ID=myorg
 export WIOTP_GW_TYPE=mygwtype
@@ -131,11 +127,11 @@ hzn wiotp -o $WIOTP_ORG_ID -A "$WIOTP_API_KEY:$WIOTP_API_TOKEN" device list $WIO
 Use the mosquitto-clients package to verify your credentials by opening two Linux shells and subscribing to the IBM Watson IoT Platform MQTT message broker in one shell, and publishing a message to that broker in the other (which you should see in the subscribed shell).
 * In the first shell, subscribe:
 ```
-mosquitto_sub -v -h $WIOTP_ORG_ID.messaging$WIOTP_TEST_ENV.internetofthings.ibmcloud.com -p 8883 -i "a:$WIOTP_ORG_ID:myappid" -u "$WIOTP_API_KEY" -P "$WIOTP_API_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json
+mosquitto_sub -v -h $WIOTP_ORG_ID.messaging.internetofthings.ibmcloud.com -p 8883 -i "a:$WIOTP_ORG_ID:myappid" -u "$WIOTP_API_KEY" -P "$WIOTP_API_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json
 ```
 * In the other shell, publish
 ```
-mosquitto_pub -h $WIOTP_ORG_ID.messaging$WIOTP_TEST_ENV.internetofthings.ibmcloud.com -p 8883 -i "g:$WIOTP_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID" -u "use-token-auth" -P "$WIOTP_GW_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json -m '{"message": "Hello, world."}'
+mosquitto_pub -h $WIOTP_ORG_ID.messaging.internetofthings.ibmcloud.com -p 8883 -i "g:$WIOTP_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID" -u "use-token-auth" -P "$WIOTP_GW_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json -m '{"message": "Hello, world."}'
 ```
 * You should see the "Hello, world." message appear in the output of the first shell
 
