@@ -81,7 +81,7 @@ deb [arch=$(dpkg --print-architecture)] http://pkg.bluehorizon.network/linux/ubu
 deb-src [arch=$(dpkg --print-architecture)] http://pkg.bluehorizon.network/linux/ubuntu xenial-$aptrepo main
 EOF
 ```
-* Install the horizon packages (and optionally the mosquitto-clients package for testing):
+* Install the horizon packages and some utilities:
 ```
 apt update && apt install -y horizon-wiotp mosquitto-clients curl wget gettext make
 ```
