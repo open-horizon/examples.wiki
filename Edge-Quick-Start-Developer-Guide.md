@@ -173,6 +173,7 @@ docker ps
 hzn agreement list -r | jq .  # see agreement_terminated_time, terminated_description
 ```
 * Manually verify that the gateway can send data to the cloud via the local IoT-Core edge connector (first start the mosquitto_sub command from the previous section in another shell):
+
 ```
 wiotp_gwrlac_grp_add_device $WIOTP_ORG_ID "$WIOTP_API_KEY" "$WIOTP_API_TOKEN" $WIOTP_GW_TYPE $WIOTP_GW_ID $WIOTP_GW_TYPE $WIOTP_GW_ID
 
@@ -194,6 +195,7 @@ cd ~/examples/edge/wiotp/cpu2wiotp
 VERSION=$CPU2WIOTP_VERSION make          # build the example workload
 ```
 * Login, then build, tag and push the example images to your account on docker hub, using the version numbers in the environment.  E.g.:
+
 ```
 docker login --username=$DOCKER_HUB_ID
 docker tag example_ms_${ARCH2}_cpu:$CPU_VERSION $DOCKER_HUB_ID/example_ms_${ARCH2}_cpu:$CPU_VERSION
@@ -333,7 +335,7 @@ hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" pattern insertworkload -o $WIO
 * The Horizon agbot (agreement bot) will see the updated pattern and and make a new agreement with your edge node to deploy the updated workload automatically. (No need to re-register.) Only the agreement for your workload will be renegotiated, the IoT-Core workload/microservice will keep running.
 * As done in previous sections, login to one of your Edge Nodes to verify that agreements are being finalized, and that the appropriate containers are being run.
 
-## What To Do When Things Go Wrong
+## What To Do If Things Go Wrong
 A list of known issues is maintained, here:
 * [https://github.com/open-horizon/examples/wiki/Known-Issues-With-Edge-and-IoT-Core-Components](https://github.com/open-horizon/examples/wiki/Known-Issues-With-Edge-and-IoT-Core-Components)
 
