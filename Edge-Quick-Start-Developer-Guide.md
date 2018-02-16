@@ -18,22 +18,49 @@ Let's get started...
 ## Setup Your Organization in the Watson IoT Platform
 * Visit the IBM Watson IoT Platform pages and create an IBM cloud account and sign in
   * [https://console.bluemix.net/](https://console.bluemix.net/)
-* Provision an Internet of Things instance (Organization), save its 6-character name
-  * **Note that for now you must select the "US South" region when you provision**
-* Under Settings in the left menu:
-  * Make sure the "Experimental Features" switch is turned on
-  * Also, scroll to the far bottom right, and tap the small gear icon, then turn on the "Edge Preview Mode" switch as well.
-* Under Devices in the left menu:
-  * Create a new "Gateway" device type, with "Edge Capabilities" turned on
-  * Create a new instance (id) of this Gateway type, be sure to save its token
-* Under Apps in the left menu:
-  * Create an "API Key" with "Standard Application" access, save its token
+* Provision a Watson Internet of Things instance
+  * click `Create resource`
+  * on the left, under the `Platform` category, click `Internet of Things`
+  * click `Internet of Things Platform`
+  * for now you must select `US South` as the region
+  * click Create
+* Start your Internet of Things Platform instance:
+  * click `Launch` to start the instance
+  * Save your 6-character organization name. You can find it as the prefix of the web page's domain name, or at the top right in the ID field.
+* Enable the beta Edge features in your IoT Platform instance:
+  * on the left, hover over the gear and click `SETTINGS`
+  * click `Experimental Features`
+  * enable `Activate Experimental Features`
+  * scroll all the way to the bottom, click the small gear icon on the far right
+  * enable `Edge Preview Mode`
+* Create a Gateway Type and instance:
+  * on the left, hover over the device icon and click `DEVICES`
+  * click the `Device Types` tab
+  * click `Add Device Type`
+  * click `Gateway`
+  * enable `Edge Capabilities` for this gateway type
+  * enter a name for your new IoT Gateway Type
+  * click `Next` and then click `Done`
+  * click the `Browse` tab
+  * click `Add Device`
+  * select the gateway type you just created (it may be pre-selected)
+  * enter a device ID for your edge node device
+  * click `Next` and `Next` again
+  * enter an authentication token and record it somewhere
+  * click `Next` and click `Done`
+* Create an API key so that the Edge node can access your Internet of Things Platform instance:
+  * on the left, hover over the compass icon and click `APPS`
+  * click `Generate API Key`
+  * select Standard Application (should be pre-selected)
+  * record the API Key and Authentication Token somewhere
+  * click Generate
 * When finished, you should have the following information recorded:
   * An IBM cloud account name and password
-  * Organization ID (6 characters, URL prefix and also always at top right)
+  * Organization ID (6 characters).
   * A Gateway Type name
-  * A Gateway instance ID, and its associated token
-  * An API Key name, and its associated token
+  * A Gateway instance ID, and its associated authentication token
+  * An API Key name, and its associated authentication token
+
 ## Prepare Your Edge Node
 * Install a recent Debian Linux variant on your Edge Node (e.g., ubuntu 16.04, which is used for the instructions below)
 * Open a Linux shell with root privileges on your Edge Node (e.g., on the console, or over ssh)
