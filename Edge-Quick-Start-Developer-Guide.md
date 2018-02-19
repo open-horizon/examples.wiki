@@ -96,6 +96,7 @@ For the rest of the guide you will not require root privileges, so you may optio
 export HZN_ORG_ID=myorg
 export WIOTP_ORG_ID=$HZN_ORG_ID
 export WIOTP_DOMAIN=internetofthings.ibmcloud.com
+export WIOTP_CLASS_ID=g
 export WIOTP_GW_TYPE=mygwtype
 export WIOTP_GW_ID=mygwinstance
 export WIOTP_GW_TOKEN='mygwinstancetoken'
@@ -114,7 +115,8 @@ export CPU_VERSION=1.2.2
 export CPU2WIOTP_VERSION=1.1.8
 
 # There is no need for you to edit this variable
-export HZN_DEVICE_ID="g@${WIOTP_GW_TYPE}@$WIOTP_GW_ID"
+export HZN_DEVICE_ID="${WIOTP_CLASS_ID}@${WIOTP_GW_TYPE}@$WIOTP_GW_ID"
+export WIOTP_CLIENT_ID="$WIOTP_CLASS_ID:$HZN_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID"
 export HZN_EXCHANGE_USER_AUTH="$WIOTP_API_KEY:$WIOTP_API_TOKEN"
 export HZN_EXCHANGE_API_AUTH="$WIOTP_API_KEY:$WIOTP_API_TOKEN"
 ```
@@ -132,7 +134,7 @@ mosquitto_sub -v -h $HZN_ORG_ID.messaging.$WIOTP_DOMAIN -p 8883 -i "a:$HZN_ORG_I
 ```
 * In the other shell, publish
 ```
-mosquitto_pub -h $HZN_ORG_ID.messaging.$WIOTP_DOMAIN -p 8883 -i "g:$HZN_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID" -u "use-token-auth" -P "$WIOTP_GW_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json -m '{"message": "Hello, world."}'
+mosquitto_pub -h $HZN_ORG_ID.messaging.$WIOTP_DOMAIN -p 8883 -i "$WIOTP_CLIENT_ID" -u "use-token-auth" -P "$WIOTP_GW_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json -m '{"message": "Hello, world."}'
 ```
 * You should see the "Hello, world." message appear in the output of the first shell
 
@@ -170,7 +172,7 @@ hzn agreement list -r | jq .  # see agreement_terminated_time, terminated_descri
 ```
 wiotp_gwrlac_grp_add_device $HZN_ORG_ID "$WIOTP_API_KEY" "$WIOTP_API_TOKEN" $WIOTP_GW_TYPE $WIOTP_GW_ID $WIOTP_GW_TYPE $WIOTP_GW_ID
 
-mosquitto_pub -h localhost -p 8883 -i "g:$HZN_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID" -u "use-token-auth" -P "$WIOTP_GW_TOKEN" --cafile /var/wiotp-edge/persist/dc/ca/ca.pem -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json -m '{"message": "Hello from the edge"}' -d
+mosquitto_pub -h localhost -p 8883 -i "$WIOTP_CLIENT_ID" -u "use-token-auth" -P "$WIOTP_GW_TOKEN" --cafile /var/wiotp-edge/persist/dc/ca/ca.pem -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json -m '{"message": "Hello from the edge"}' -d
 ```
 
 ## Develop and Publish Your Code
