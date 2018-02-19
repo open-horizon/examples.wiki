@@ -94,6 +94,7 @@ For the rest of the guide you will not require root privileges, so you may optio
 ```
 # These values contain the credentials you created earlier in the Watson IoT Platform web GUI
 export HZN_ORG_ID=myorg
+export WIOTP_ORG_ID=$HZN_ORG_ID
 export WIOTP_DOMAIN=internetofthings.ibmcloud.com
 export WIOTP_GW_TYPE=mygwtype
 export WIOTP_GW_ID=mygwinstance
