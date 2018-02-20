@@ -264,6 +264,11 @@ A few possible errors you may see in syslog are:
 - The path of docker image in the workload/microservice `deployment` field is incorrect. Confirm that on your edge node you can `docker pull` that image.
 - The Horizon Agent on your edge node does not have access to the docker images. If the docker images in the remote docker registry are not world-readable, you must add the credentials to your edge node using `docker login ...`.
 
+If a container is constantly restarting (`docker ps` shows them as up for only a few seconds are "restarting"), look at the container's log messages to determine why it is exiting:
+```
+grep --text -E ' <workload>\[[0-9]+\]' /var/log/syslog
+```
+
 ### **Are the expected Watson IoT Platform "core-iot" container versions running?**
 
 The Watson IoT Platform "core-iot" containers are governed by the base agreement created after you run `wiotp_agent_setup`.  At the time of writing there are 4 containers specified in this agreement.  You should begin by verifying that your Edge Node has a current agreement for the "edge-core-iot-workload".  The command below can be used to view your currently active agreements:
