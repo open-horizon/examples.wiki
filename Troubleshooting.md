@@ -95,17 +95,7 @@ mosquitto_pub -h $WIOTP_ORG_ID.messaging$WIOTP_TEST_ENV.internetofthings.ibmclou
 
 When you do that you should soon thereafter see the "Hello, world." message in the shell where you are subscribed.
 
-You should also be able to see messages arriving in the Watson IoT Platform graphical web pages, as detailed in the next question below.
-
-### **Is your edge node's data being received in the Watson IoT Platform?**
-
-You should be able to go to your organizations dashboard URL, tap on Devices, then select your device or gateway, and tap the "Recent Events" tab, and there you will be able to observe message as they are received becuase these web pages subscribe to the same topic used in the previous question.
-
-So just like in the question above, use the "mosquitto_pub" command to send something and you should see it appear on the web page:
-
-```
-mosquitto_pub -h $WIOTP_ORG_ID.messaging$WIOTP_TEST_ENV.internetofthings.ibmcloud.com -p 8883 -i "g:$WIOTP_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID" -u "use-token-auth" -P "$WIOTP_GW_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json -m '{"message": "Hello, world."}'
-```
+You should also be able to see messages arriving in the Watson IoT Platform graphical web pages: go to your organizations dashboard URL, tap on Devices, then select your device or gateway, and tap the "Recent Events" tab, and there you will be able to observe message as they are received because these web pages subscribe to the same topic used above.
 
 ### **Were your containers successfully pushed to your docker registry?**
 
@@ -117,7 +107,7 @@ To verify your container image names and versions, go to [https://hub.docker.com
 
 The Horizon Exchange is the central warehouse for metadata about your published code for your Edge Nodes.  If you have not signed and published your code to the Horizon Exchange then it cannot be pulled down to your edge nodes, verified, and run.  So it is useful to verify that your microservice container and workload container publications were successful.
 
-If you have a Horizon edge node where you have already run "wiotp_agent_setup", you can do this with the following "hzn" command (providing your own values for the environment variables of course):
+If you have a Horizon edge node where you have already run `wiotp_agent_setup`, you can do this with the following "hzn" command (providing your own values for the environment variables):
 
 ```
 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" microservice list -o $WIOTP_ORG_ID
@@ -137,7 +127,7 @@ curl -sS -w "%{http_code}" -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" https://$WIOTP_O
 
 ### **Are you able to use your public key to verify the signatures of the containers you published?**
 
-If you have a Horizon edge node where you have already run "wiotp_agent_setup", you can verify that your microservice deployment signatures are valid with an "hzn" command of the following format (providing your own values for the environment variables of course):
+If you have a Horizon edge node where you have already run `wiotp_agent_setup`, you can verify that your microservice deployment signatures are valid with an "hzn" command of the following format (providing your own values for the environment variables):
 
 ```
 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" microservice verify -o $WIOTP_ORG_ID -k $PUBLIC_KEY_FILE internetofthings.ibmcloud.com-microservices-${MICROSERVICE_NAME}_${MICROSERVICE_VERSION}_${MICROSERVICE_ARCHITECTURE}
@@ -152,7 +142,7 @@ hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" workload verify -o $WIOTP_ORG_
 
 ### **Is the deployment information for your containers correct (e.g., docker run arguments that provide access to hardware device paths)?**
 
-If you have a Horizon edge node where you have already run "wiotp_agent_setup", you can get your containers' deployment information by pulling their listings from the Horizon Exchange with an "hzn" command of the following form (providing your own values for the environment variables of course).  In the output that results from these commands, check the "deployment" field.
+If you have a Horizon edge node where you have already run `wiotp_agent_setup`, you can get your containers' deployment information by pulling their listings from the Horizon Exchange with an "hzn" command of the following form (providing your own values for the environment variables).  In the output that results from these commands, check the "deployment" field.
 
 For microservices:
 
@@ -176,7 +166,7 @@ curl -sS -w "%{http_code}" -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" https://$WIOTP_O
 
 ### **Does the deployment Pattern you published contain all of the expected workloads and versions?**
 
-If you have a Horizon edge node where you have already run "wiotp_agent_setup", you can get your containers' deployment pattern details by pulling its listing from the Horizon Exchange with an "hzn" command of the following form (providing your own values for the environment variables of course):
+If you have a Horizon edge node where you have already run `wiotp_agent_setup`, you can get your containers' deployment pattern details by pulling its listing from the Horizon Exchange with an "hzn" command of the following form (providing your own values for the environment variables):
 
 ```
 hzn exchange -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" pattern list -o $WIOTP_ORG_ID $WIOTP_GW_TYPE | jq .
@@ -188,6 +178,8 @@ Similarly you can get this information directly from the exchange using somthing
 ```
 curl -sS -w "%{http_code}" -u "$WIOTP_API_KEY:$WIOTP_API_TOKEN" https://$WIOTP_ORG_ID.internetofthings.ibmcloud.com/api/v0002/edge/orgs/$WIOTP_ORG_ID/patterns/$WIOTP_GW_TYPE | jq .
 ```
+
+Use the instructions in the previous sections to list the referenced workloads, and then from there to list the reference microservices, to verify everything set correctly.
 
 ## Edge Troubleshooting
 
@@ -207,13 +199,13 @@ If you are connected you should see successful echo replies shown from that comm
 
 ### **Are the currently released versions of the Horizon packages installed?**
 
-You can check the versions of the horizon packages that are install by using the "dpkg" command, ash shown below:
+You can check the versions of the horizon packages that are installed by using the "dpkg" command, ash shown below:
 
 ```
-dpkg -l horizon
+dpkg -l | grep horizon
 ```
 
-You should be using version "2.13.15" or later.
+You should be using version "2.15.2" or later.
 
 ### **Is the Horizon Agent currently up and running (active)?**
 
@@ -229,69 +221,52 @@ You should see a line similar to this in the output of the above command:
    Active: active (running) since Fri 2018-02-02 15:00:04 UTC; 2h 29min ago
 ```
 
-### **Is the edge node configured to interact with the correct Horizon exchange instance (internal users only)?**
-
-This troubleshooting tip only applies to internal users of Horizon who may be using the citizen scientist version of Horizon or may be running Horizon is development, testing, or staging environments not accessible by external users.
-
-To make certain that you are connected to the right Horizon Exchange instance, you can run your "hzn exchange ..." commands with the "-v" option, which will reveal the HTTP REST API endpoint being used:
-```
-hzn exchange ... -v
-```
-
-Note that if you are using the Horizon + Watson IoT Platform instance, you must have run the "wiotp_agent_setup" command first, to set up the correct Horizon Exchange URL.  Otherwise you will get the default URL, which points to the version used in [http://bluehorizon.network](http://bluehorizon.network]).
-
-Once an Edge Node is registered with Horizon you can view the local Horizon Agent configuration for the node to see the Horizon Echange being used, with the command below:
-```
-hzn node list | jq .configuration.exchange_api
-```
-
-### **Is the edge node registered with the Horizon Exchange, and "configured" for the appropriate Pattern?**
-
-The command below provides complete status information about the node from the local Horizon Agent:
+You can also verify that you can communicate with the Horizon Agent API:
 
 ```
 hzn node list | jq .
 ```
 
-The "configstate.state" field should contain "configured" if all has gone well during node registration.
+### **Is the edge node configured to interact with the correct Horizon exchange instance (internal users only)?**
 
-Note that you can also interact directly with the local Horizon Agent's HTTP REST API, e.g.:
-```
-curl -s http://localhost/status | jq .
-```
+This troubleshooting tip only applies to internal users of Horizon who are running Horizon in development, testing, or staging environments not accessible by external users.
 
-### **Which Horizon agreements are currently active?  Have any agreements been cancelled?**
-
-You can verify which agreements are currently active using the "hzn" command shown below:
+Once you have run the `wiotp_agent_setup` command to register your edge node with Horizon you can view the local Horizon Agent configuration for the node to see the Horizon Exchange being used, with the command below:
 ```
-hzn agreement list | jq .
+hzn node list | jq .configuration.exchange_api
 ```
 
-If an agreement has been accepted, but then goes awry for some reason it will be cancelled and will not longer appear in the current agreement list.  It will be moved to the agreement archive which you can view with the command below:
+### **Why aren't the expected docker containers running on my edge node?**
+
+Normally when your edge node is registered with WIoTP Horizon, a Horizon Agbot will make an agreement with it to run the workloads and microservices referenced in your gateway type (pattern). If that does not happen, here are some things to check.
+
+Confirm your edge node is in the `configured` state with the id, organization, and pattern you expected, and that the architecture Horizon is reporting is the same architecture that you used in the metadata of your workload and microservice:
+
+```
+hzn node list | jq .
+```
+
+Sometimes it looks like no agreements are being made because `hzn agreement list | jq .` does not show anything. But sometimes agreements are formed and then there is a problem with running the containers so the agreement is cancelled. In this case, the agreement is put on the archived list with a `terminated_description`. Show them using:
+
 ```
 hzn agreement list -r | jq .
 ```
 
-If you see your containers starting up then being terminated shortly afterward, the above command may provide some insight into what is going wrong.  In particular, the "agreement_terminated_time" and "terminated_description" fields may have helpful information.
+Sometimes problems occur before an agreement is even created, so an agreement doesn't make it onto the active and archived agreement lists. In this case, you need to look for errors reported by the horizon agent in syslog:
 
-If you don't see an expected agreement being formed, it may be helpful to check the Horizon Agent log messages to see if there were any errors trying to download container image files:
 ```
-grep 'Failed to fetch image files' /var/log/syslog
-```
+grep --color=auto --text -E ' anax\[[0-9]+\]: E[0-9]{3}' /var/log/syslog
+``` 
 
-Another common problem is not having imported the correct public key into the Horizon Agent on the Edge Node.  The query below should help you to diagnose this issue:
-```
-grep 'Error verifying deployment signature' /var/log/syslog
-```
+A few possible errors you may see in syslog are:
 
-A more generic way to search the Horizon Agent (anax) log for errors is to use a command like the one below:
-```
-grep -E ' anax\[[0-9]+\]: E' /var/log/syslog
-```
+- The signature of the workload/microservice `deployment` field could not be verified. This usually means you have not imported your signing public key into your edge node using `hzn key import -k <pubkey>`.
+- The path of docker image in the workload/microservice `deployment` field is incorrect. Confirm that on your edge node you can `docker pull` that image.
+- The Horizon Agent on your edge node does not have access to the docker images. If the docker images in the remote docker registry are not world-readable, you must add the credentials to your edge node using `docker login ...`.
 
 ### **Are the expected Watson IoT Platform "core-iot" container versions running?**
 
-The Watson IoT Platform "core-iot" containers are governed by the base agreement created after you run "wiotp_agent_setup".  At the time of writing there are 4 containers specified in this agreement.  You should begin by verifying that your Edge Node has a current agreement for the "edge-core-iot-workload".  The command below can be used to view your currently active agreements:
+The Watson IoT Platform "core-iot" containers are governed by the base agreement created after you run `wiotp_agent_setup`.  At the time of writing there are 4 containers specified in this agreement.  You should begin by verifying that your Edge Node has a current agreement for the "edge-core-iot-workload".  The command below can be used to view your currently active agreements:
 ```
 hzn agreement list | jq .
 ```
@@ -305,7 +280,7 @@ Eventually you should see the 4 core-iot containers running.  Note that it may t
 
 ### **Are the expected user-defined container versions running?**
 
-Similar to the above, your containers are governed by an agreement created after you added your workload to the base pattern, and you ran "wiotp_agent_setup".  You should begin by verifying that your Edge Node has a current agreement for your workload.  Note that this agreement is in addition to the "edge-core-iot-workload" (i.e., you should see 2 current agreements when you run the command below).
+Similar to the above, your containers are governed by an agreement created after you added your workload to the base pattern, and you ran `wiotp_agent_setup`.  You should begin by verifying that your Edge Node has a current agreement for your workload.  Note that this agreement is in addition to the "edge-core-iot-workload" (i.e., you should see 2 current agreements when you run the command below).
 
 ```
 hzn agreement list | jq .
