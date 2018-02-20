@@ -114,7 +114,7 @@ export DOCKER_HUB_ID=mydockerhubuser
 export CPU_VERSION=1.2.2
 export CPU2WIOTP_VERSION=1.1.8
 
-# There is no need for you to edit this variable
+# There is no need for you to edit these variables
 export HZN_DEVICE_ID="${WIOTP_CLASS_ID}@${WIOTP_GW_TYPE}@$WIOTP_GW_ID"
 export WIOTP_CLIENT_ID="$WIOTP_CLASS_ID:$HZN_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID"
 export HZN_EXCHANGE_USER_AUTH="$WIOTP_API_KEY:$WIOTP_API_TOKEN"
@@ -151,23 +151,19 @@ hzn unregister -f
 wiotp_agent_setup --org $HZN_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken "$WIOTP_GW_TOKEN" -cn 'edge-connector' --cloudDisableCertCheck true
 ```
 After a short while, usually within just a minute or two (but rarely it could take up to 10 minutes) the Horizon Agreement Bots (AgBots) in the IBM Cloud will discover your Edge Node and establish an agreement with it to run the WIoTP Core-IoT workload.
-* Verify that an agreement was made for the core-iot workload.  The output should indicate an `agreement_finalized_time` and eventually an `agreement_execution_start_time` should also be populated.
+* Verify that an agreement was made for the core-iot workload.  The output should indicate an `agreement_finalized_time`, and eventually an `agreement_execution_start_time` should also be populated.
 ```
 hzn agreement list | jq . 
 ```
-* Optionally, list the microservices that are registered on your Edge Node to confirm things are as expected.  Note that the "edge-core-iot-microservice" should be in this list since it is part of the implementation of the Watson IoT Platform agent:
-```
-hzn service registered | jq .
-```
-* Eventually the 4 docker containers that comprise the Watson IoT Platform agent should be running.  You can verify this with:
+
+* Eventually the 4 docker containers that comprise the Watson IoT Platform service should be running.  You can verify this with:
 ```
 docker ps
 ```
-* Note that after an agreement ends it is archived.  You can inspect archived agreements with the command below and see when and why the agreement ended:
-```
-hzn agreement list -r | jq .  # see agreement_terminated_time, terminated_description
-```
-* Manually verify that the gateway can send data to the cloud via the local IoT-Core edge connector (first start the mosquitto_sub command from the previous section in another shell):
+
+* If an agreement is not formed, or if the containers are not started, see [Why aren't the expected docker containers running on my edge node?](https://github.com/open-horizon/examples/wiki/Troubleshooting#why-arent-the-expected-docker-containers-running-on-my-edge-node) to troubleshoot.
+
+* Manually verify that the from your edge node you can send data to the cloud via the local IoT-Core edge connector (first start the mosquitto_sub command from the previous section in another shell). This simulates how your own workload can send data to WIoTP via the edge connector:
 
 ```
 wiotp_gwrlac_grp_add_device $HZN_ORG_ID "$WIOTP_API_KEY" "$WIOTP_API_TOKEN" $WIOTP_GW_TYPE $WIOTP_GW_ID $WIOTP_GW_TYPE $WIOTP_GW_ID
