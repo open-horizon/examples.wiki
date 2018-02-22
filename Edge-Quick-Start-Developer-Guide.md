@@ -270,22 +270,16 @@ hzn unregister -f
 ```
 wiotp_agent_setup --org $HZN_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken "$WIOTP_GW_TOKEN" -cn 'edge-connector' --cloudDisableCertCheck true
 ```
-* As done in the previous registration section, verify that agreements are finalized.
-* Note that you should see two agreements finalized:
+* As done in the previous registration section, verify that agreements are finalized. In this case you should see two agreements finalized:
   * One for the core-iot Workload, and
   * One for your Workload that you just added to the Pattern.
-* Also verify that all of the expected docker containers are running.
-* Note that you should see six containers running if you published the example code:
-  * Four containers for the core-iot Workload, and
-  * Two containers for the example Workload that sends data from the CPU Microservice to the Watson IoT Platform
-* If an agreement doesn't appear for your workload, make sure it is not a problem with the Horizon agent verifying the signature of your workload definition. If it is, you probably didn't import you signing public key to the Horizon agent.
-```
-grep 'Error verifying deployment signature' /var/log/syslog
-```
-* At this point you should be able to verify that your Workload is sending to the Watson IoT Platform in one of two ways:
+* Also verify that all of the expected docker containers are running. In this case you should see six containers running:
+  * Four containers for the core-iot workload, and
+  * Two containers for the example workload that sends data from the CPU microservice to the Watson IoT Platform
+* If an agreement is not formed, or if the containers are not started, see [Why aren't the expected docker containers running on my edge node?](https://github.com/open-horizon/examples/wiki/Troubleshooting#why-arent-the-expected-docker-containers-running-on-my-edge-node) to troubleshoot.
+* At this point you should be able to verify that your workload is sending short messages like `{"cpu":1.49}` to the Watson IoT Platform in one of two ways:
   * Return to the Watson IoT Platform web pages (in Devices, select your Gateway instance, and scroll down to view events), or
   * Use the mosquitto_sub command previously shown in this guide
-* **If you are using the example cpu2wiotp workload, you should see small JSON MQTT messages sent to your gateway object in the WIoTP cloud like: `{"cpu":1.49}`**
 * If you don't see MQTT messages coming from your edge node, look at the cpu2wiotp log messages for errors:
 ```
 grep '_cpu2wiotp\[' /var/log/syslog
@@ -293,36 +287,32 @@ grep '_cpu2wiotp\[' /var/log/syslog
 
 ## Configuring other nodes to run this deployment Pattern
 
-The process above had you register your development machine as a Horizon Edge Node, with an "empty" pattern containing only the Watson IoT Platform's "core-iot" containers.  Then after developing the example code, and inserting it into this pattern, you had to re-register your Edge Node to pick up the modified pattern.  This is not the typical workflow for Edge Node deployment.  This workflow was used here to help you more completely understand what is going on, and so that you could verify the various software components in isolation as much as possible as you went through the process.
-
-Now let's look at the more typical workflow for setting up your software deployment Pattern on *other* nodes after you have done all the development work and deployment Pattern and all of its associated Microservices and Workloads appropriately pushed, signed and published.  This process is much simpler and involves only these steps on each Edge Node:
-
-1. Installing the debian-based Linux operating system of your choice (as instructed earlier in this document)
-1. Installing the Horizon packages (as shown earlier in this document)
-1. Importing your public key (so the Horizon Agent can verify everything you have signed), e.g.: ```hzn key import --public-key-file="MyCompany-123456-public.pem"```
-1. Setting up the input json file appropriately with any individualized configuration for your deployment Pattern for this specific Edge Node (i.e., the /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template file update, as shown earlier in this document)
-1. Registering the Edge Node and assigning this Pattern the "wiotp_agent_setup" program (as shown above)
-1. And, for now (but this step will soon be unnecessary) enabling your device to communicate with the local MQTT broker, using "wiotp_gwrlac_grp_add_device" (as shown above).
+The process above had you register your development machine as a Horizon Edge Node, with an basic pattern containing only the Watson IoT Platform's core-iot containers.  Then after developing the example code, and inserting it into this pattern, you re-registered your Edge Node to pick up the modified pattern. The process of using this deployment pattern on additional edge nodes is much simpler. For the most part it involves going through the first part of this document:
+1. Installing a debian-based Linux operating system and docker
+1. Installing the Horizon packages
+1. Importing your public key (so the Horizon Agent can verify everything you have signed), e.g.: `hzn key import --public-key-file="MyCompany-123456-public.pem"`
+1. Adding input variables specific to this edge node to `/etc/wiotp-edge/hznEdgeCoreIoTInput.json.template`
+1. Registering the edge node and to use this pattern by running `wiotp_agent_setup`
+1. And, for now (but this step will soon be unnecessary) enabling your device to communicate with the local MQTT broker, using `wiotp_gwrlac_grp_add_device`.
 
 ## Updating Your Workload Code
-In order to update your Workload code, you simply edit, build, and test your code, docker push the container image to docker hub, edit the definition json files to reflect the new container tags, and then publish.  After that, everything is automatic.  The AgBots will detect the code change and tell all the agents on all Edge Nodes registered to that Gateway type and Pattern to update their code.  The agents on the Edge Nodes will pull the container images, verify their signatures, install, configure and run them.
-Once the files are ready, just two simple steps are required for the developer, on their development machine:
+In order to update your workload code, you simply edit, build, and test your code, docker push the container image to docker hub, edit the metadata json files to reflect the new versions and container tags, and then publish.  After that, everything is automatic.  The AgBots will detect the code change and tell all the agents on all edge nodes registered to that Gateway type and pattern to update their code.  The agents on the Edge Nodes will pull the container images, verify their signatures, install, configure and run them.
+
+Once you have built and pushed your docker images, and the update metadata files are ready, do these steps on your development machine:
 * Sign and publish the updated Workload container:
 ```
 hzn exchange workload publish -k $PRIVATE_KEY_FILE -f ~/wl_def.json
 ```
-* Insert the updated Workload container into the Pattern for this Gateway type:
+* Insert the updated workload container into the Pattern for this Gateway type. (In this case, "insert" will actually replace the existing workload entry in the pattern):
 ```
 hzn exchange pattern insertworkload -k $PRIVATE_KEY_FILE -f ~/pi_def.json $WIOTP_GW_TYPE
 ```
-* The Horizon agbot (agreement bot) will see the updated pattern and and make a new agreement with your edge node to deploy the updated workload automatically. (No need to re-register.) Only the agreement for your workload will be renegotiated, the IoT-Core workload/microservice will keep running.
-* As done in previous sections, login to one of your Edge Nodes to verify that agreements are being finalized, and that the appropriate containers are being run.
+* In a few minutes you should see a new agreement and new version of your workload container running on each of your edge nodes that are using this pattern.
 
 ## What To Do If Things Go Wrong
-A list of known issues is maintained, here:
-* [https://github.com/open-horizon/examples/wiki/Known-Issues-With-Edge-and-IoT-Core-Components](https://github.com/open-horizon/examples/wiki/Known-Issues-With-Edge-and-IoT-Core-Components)
+Take a look at the [Edge Troubleshooting Guide](https://github.com/open-horizon/examples/wiki/Troubleshooting).
 
-You may wish to explore the "hzn" command, a powerful tool for debugging this system:
+You may also wish to explore the `hzn` command, a powerful tool for debugging this system:
 * Online help is available within hzn:
 ```
 hzn --help
@@ -331,13 +321,10 @@ hzn --help
 ```
 hzn exchange pattern insertworkload --help
 ```
-Docker commands are also useful for observing the operation of the system on edge nodes.  You can use the "docker ps" command to find the identifiers of the running containers then use "docker inspect" to get detailed information, such as the docker virtual private networks their virtual interfaces are connected to, their IP addresses on those networks, etc.
-* E.g.:
-```
-docker ps
-docker inspect ...
-```
-The Edge system code relies heavily on REST APIs and as a consequence, the popular Linux "curl" command can also be a powerful tool for debugging.  In fact most of the functionality of the hzn command is implemented by invoking REST APIs from the Horizon Exchange in the cloud, or the local Horizon Agent on the Edge Node.  Often you can run an hzn command with the "-v" (verbose) argument to see the REST API methods being used behind the scenes for the command, and their results.  You can then use this information to directly interact with the APIs using curl:
+
+Docker commands are also useful for observing the operation of the system on edge nodes.  You can use the `docker ps` command to find the identifiers of the running containers then use `docker inspect ...` to get detailed information, such as the docker virtual private networks their virtual interfaces are connected to, their IP addresses on those networks, etc.
+
+The Edge system code relies heavily on REST APIs and thus the popular Linux "curl" command can also be a powerful tool for debugging.  In fact most of the functionality of the hzn command is implemented by invoking REST APIs from the Horizon Exchange in the cloud, or the local Horizon Agent on the Edge Node.  Often you can run an hzn command with the "-v" (verbose) argument to see the REST API methods being used under the covers for the command, and their results.  You can then use this information to directly interact with the APIs using curl:
 * Example "verbose" output from hzn:
 ```
 [verbose] GET http://localhost/status
