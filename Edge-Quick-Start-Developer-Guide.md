@@ -172,11 +172,12 @@ mosquitto_pub -h localhost -p 8883 -i "$WIOTP_CLIENT_ID" -u "use-token-auth" -P 
 ```
 
 ## Develop and Publish Your Code
-Begin by building and testing your code in one or more docker containers.  When you are ready, push them to docker hub, or a private docker registry, and publish them to the IBM Exchange.  Note that in order to publish your containers you will need to cryptographically sign them as shown below.
-In Edge terminology, your code is a "Workload" that will run on Edge Nodes.  Your Workload may also use and require one or more "Microservices" (perhaps developed by IBM, or coded by you or third parties).  Microservices typically run with elevated privileges so they can access hardware or operating system resources.  For more information, see the [https://github.com/open-horizon/examples/wiki/Edge-Developer-Guide](https://github.com/open-horizon/examples/wiki/Edge-Developer-Guide),
-Note that simple example code (<100 lines) for a Microservice that monitors CPU load percentage and makes it available to Workloads through a REST API, and simple example code for a Workload that consumes that Microservice and publishes its data to the Watson IoT Platform is available here:
-[https://github.com/open-horizon/examples](https://github.com/open-horizon/examples)
-* Build and test your code using docker containers (using any language, any set of libraries, any Linux distro, inside your docker containers).  If you want to use the "example" repo above, and:
+Begin by building and testing your code in one or more docker containers.  When you are ready, push them to docker hub, or a private docker registry, and publish them to the IBM Exchange. In Edge terminology, your code is a "workload" that will run on Edge Nodes.  Your workload may also use and require one or more "microservices" (perhaps developed by IBM, or coded by you or third parties).  Microservices typically run with elevated privileges so they can access hardware sensors or operating system resources.  For more information about workloads and microservices, see the [https://github.com/open-horizon/examples/wiki/Edge-Developer-Guide](https://github.com/open-horizon/examples/wiki/Edge-Developer-Guide).
+
+To guide you through this process for the first time, we have developed a simple example microservice that monitors CPU load percentage and makes it available to workloads through a REST API, and simple example workload that consumes that data from the microservice and publishes it to the Watson IoT Platform:
+[https://github.com/open-horizon/examples](https://github.com/open-horizon/examples). You will build, publish, and deploy these 2 services in the steps below.
+
+* Build and test your code:
 ```
 cd ~
 git clone https://github.com/open-horizon/examples.git
@@ -185,7 +186,7 @@ VERSION=$CPU_VERSION make          # build the CPU microservice
 cd ~/examples/edge/wiotp/cpu2wiotp
 VERSION=$CPU2WIOTP_VERSION make          # build the example workload
 ```
-* Login, then build, tag and push the example images to your account on docker hub, using the version numbers in the environment.  E.g.:
+* Login to docker hub, then build, tag and push the example images to your account on docker hub:
 
 ```
 docker login --username=$DOCKER_HUB_ID
@@ -193,9 +194,8 @@ docker tag example_ms_${ARCH2}_cpu:$CPU_VERSION $DOCKER_HUB_ID/example_ms_${ARCH
 docker tag example_wl_${ARCH2}_cpu2wiotp:$CPU2WIOTP_VERSION $DOCKER_HUB_ID/example_wl_${ARCH2}_cpu2wiotp:$CPU2WIOTP_VERSION
 docker push $DOCKER_HUB_ID/example_ms_${ARCH2}_cpu:$CPU_VERSION
 docker push $DOCKER_HUB_ID/example_wl_${ARCH2}_cpu2wiotp:$CPU2WIOTP_VERSION
-
 ```
-To sign your containers you will need a signing key, and some small JSON files to describe each container:
+To sign your containers you will need a signing key, and some small JSON files containing the metadata for the microservice and workload:
 * Create an asymmetric self-signing key and import it into the local Horizon agent:
 ```
 cd ~
@@ -204,10 +204,10 @@ hzn key list
 export PRIVATE_KEY_FILE=$HOME/xxx-private.key   # set to the key that was created
 export PUBLIC_KEY_FILE=$HOME/xxx-public.pem   # set to the key that was created
 ```
-* The above step will create two files in the current directory with names ending in "-private.key" and "-public.pem".  The private key file will be used in the sign-and-publish steps below, and the public key file may be used to verify your containers after signing them.
+* The private key will be used in the sign-and-publish steps below, and the public key will be used by the Horizon agent to verify your microservice and workload when deploying them.
 
-### Microservices (Optional)
-* If you have developed a Microservice, create a json Microservice definition file.  If you pulled the example code, the command below will generate an appropriate file from your environment variables:
+### Microservice
+* If you have developed a microservice, create a json microservice metadata file.  For this example, you will use a pre-made json file, and use envsubst to plug in your specific environment variable values:
 ```
 envsubst < ~/examples/edge/services/cpu_percent/horizon/cpu-template.json > ~/ms_def.json
 ```
