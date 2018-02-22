@@ -142,7 +142,7 @@ mosquitto_pub -h $HZN_ORG_ID.messaging.$WIOTP_DOMAIN -p 8883 -i "$WIOTP_CLIENT_I
 Now register your node onto the Edge system and verify that it is connected properly before proceeding to develop and publish your code.
 * **If you have run thru this document before** on this machine, do this to clean up:
 ```
-hzn exchange pattern removeworkload $WIOTP_GW_TYPE $HZN_ORG_ID https://$WIOTP_DOMAIN/workloads/cpu2wiotp $ARCH2
+hzn exchange pattern removeworkload $WIOTP_GW_TYPE $HZN_ORG_ID https://internetofthings.ibmcloud.com/workloads/cpu2wiotp $ARCH2
 sudo cp /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template.orig /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template
 hzn unregister -f
 ```
@@ -218,7 +218,7 @@ hzn exchange microservice publish -k $PRIVATE_KEY_FILE -f ~/ms_def.json
 * See your microservice metadata in the exchange:
 ```
 hzn exchange microservice list | jq .
-hzn exchange microservice list $WIOTP_DOMAIN-microservices-cpu_${CPU_VERSION}_${ARCH2}
+hzn exchange microservice list internetofthings.ibmcloud.com-microservices-cpu_${CPU_VERSION}_${ARCH2}
 ```
 
 ### Workload
@@ -233,7 +233,7 @@ hzn exchange workload publish -k $PRIVATE_KEY_FILE -f ~/wl_def.json
 * See your workload metadata in the exchange:
 ```
 hzn exchange workload list | jq .
-hzn exchange workload list $WIOTP_DOMAIN-workloads-cpu2wiotp_${CPU2WIOTP_VERSION}_${ARCH2}
+hzn exchange workload list internetofthings.ibmcloud.com-workloads-cpu2wiotp_${CPU2WIOTP_VERSION}_${ARCH2}
 ```
 
 ## Add your microservice and workload to the Deployment Pattern
