@@ -95,7 +95,6 @@ For the rest of the guide you will not require root privileges, so you may optio
 # These values contain the credentials you created earlier in the Watson IoT Platform web GUI
 export HZN_ORG_ID=myorg
 export WIOTP_DOMAIN=internetofthings.ibmcloud.com
-export WIOTP_CLASS_ID=g
 export WIOTP_GW_TYPE=mygwtype
 export WIOTP_GW_ID=mygwinstance
 export WIOTP_GW_TOKEN='mygwinstancetoken'
@@ -114,8 +113,8 @@ export CPU_VERSION=1.2.2
 export CPU2WIOTP_VERSION=1.1.8
 
 # There is no need for you to edit these variables
-export HZN_DEVICE_ID="${WIOTP_CLASS_ID}@${WIOTP_GW_TYPE}@$WIOTP_GW_ID"
-export WIOTP_CLIENT_ID="$WIOTP_CLASS_ID:$HZN_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID"
+export HZN_DEVICE_ID="g@${WIOTP_GW_TYPE}@$WIOTP_GW_ID"
+export WIOTP_CLIENT_ID="g:$HZN_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID"
 export HZN_EXCHANGE_USER_AUTH="$WIOTP_API_KEY:$WIOTP_API_TOKEN"
 export HZN_EXCHANGE_API_AUTH="$WIOTP_API_KEY:$WIOTP_API_TOKEN"
 ```
