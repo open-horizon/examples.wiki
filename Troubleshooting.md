@@ -240,19 +240,19 @@ hzn node list | jq .configuration.exchange_api
 
 Normally when your edge node is registered with WIoTP Horizon, a Horizon Agbot will make an agreement with it to run the workloads and microservices referenced in your gateway type (pattern). If that does not happen, here are some things to check.
 
-Confirm your edge node is in the `configured` state with the id, organization, and pattern you expected, and that the architecture Horizon is reporting is the same architecture that you used in the metadata of your workload and microservice:
+Confirm your edge node is in the `configured` state with the `id`, `organization`, and `pattern` you expected, and that the architecture Horizon is reporting is the same architecture that you used in the metadata of your workload and microservice:
 
 ```
 hzn node list | jq .
 ```
 
-Sometimes it looks like no agreements are being made because `hzn agreement list | jq .` does not show anything. But sometimes agreements are formed and then there is a problem with running the containers so the agreement is cancelled. In this case, the agreement is put on the archived list with a `terminated_description`. Show them using:
+Sometimes it looks like no agreements are being made because `hzn agreement list | jq .` does not show anything. But sometimes agreements are formed and then there is a problem with running the containers so the agreement is cancelled before you see it on the active list. In this case, the agreement is put on the archived list with a `terminated_description`. Show them using:
 
 ```
 hzn agreement list -r | jq .
 ```
 
-Sometimes problems occur before an agreement is even created, so an agreement doesn't make it onto the active and archived agreement lists. In this case, you need to look for errors reported by the horizon agent in syslog:
+Sometimes problems occur before an agreement is even created, so an agreement doesn't make it onto the active or archived agreement lists. In this case, you need to look for errors reported by the horizon agent in syslog:
 
 ```
 grep --color=auto --text -E ' anax\[[0-9]+\]: E[0-9]{3}' /var/log/syslog
@@ -260,11 +260,11 @@ grep --color=auto --text -E ' anax\[[0-9]+\]: E[0-9]{3}' /var/log/syslog
 
 A few possible errors you may see in syslog are:
 
-- The signature of the workload/microservice `deployment` field could not be verified. This usually means you have not imported your signing public key into your edge node using `hzn key import -k <pubkey>`.
-- The path of docker image in the workload/microservice `deployment` field is incorrect. Confirm that on your edge node you can `docker pull` that image.
-- The Horizon Agent on your edge node does not have access to the docker images. If the docker images in the remote docker registry are not world-readable, you must add the credentials to your edge node using `docker login ...`.
+- The signature of the workload/microservice metadata (specifically the `deployment` field) could not be verified. This usually means you have not imported your signing public key into your edge node using `hzn key import -k <pubkey>`. You can view the keys that have been imported on your local edge with `hzn key list`. You can verify that the workload metadata in the exchange was signed with the key you think it was with `hzn exchange workload verify -k $PUBLIC_KEY_FILE <workload-id>`, where workload-id is usually something like `$WIOTP_DOMAIN-workloads-cpu2wiotp_${CPU2WIOTP_VERSION}_${ARCH2}`.
+- The path of docker image in the workload/microservice `deployment` field is incorrect. Confirm that on your edge node you can `docker pull` that image path.
+- The Horizon Agent on your edge node does not have access to the docker registry holding your images. If the docker images in the remote docker registry are not world-readable, you must add the credentials to your edge node using `docker login ...`. (This is a 1 time step and will be remembered on this edge node.)
 
-If a container is constantly restarting (`docker ps` shows them as up for only a few seconds are "restarting"), look at the container's log messages to determine why it is exiting:
+If a container is constantly restarting (`docker ps` shows it as up for only a few seconds or "restarting"), look at the container's log messages to determine why it is exiting:
 ```
 grep --text -E ' <workload>\[[0-9]+\]' /var/log/syslog
 ```
