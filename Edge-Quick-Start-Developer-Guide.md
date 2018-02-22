@@ -211,38 +211,34 @@ export PUBLIC_KEY_FILE=$HOME/xxx-public.pem   # set to the key that was created
 ```
 envsubst < ~/examples/edge/services/cpu_percent/horizon/cpu-template.json > ~/ms_def.json
 ```
-* Publish your Microservice (using your manually edited, or generated, definition file):
+* Sign and publish your microservice metadata to the exchange:
 ```
 hzn exchange microservice publish -k $PRIVATE_KEY_FILE -f ~/ms_def.json
 ```
-* Verify that your Microservice was published:
+* See your microservice metadata in the exchange:
 ```
 hzn exchange microservice list | jq .
+hzn exchange microservice list $WIOTP_DOMAIN-microservices-cpu_${CPU_VERSION}_${ARCH2}
 ```
-* Verify the signature of your Microservice:
-```
-hzn exchange microservice verify -k $PUBLIC_KEY_FILE $WIOTP_DOMAIN-microservices-cpu_${CPU_VERSION}_${ARCH2}
-```
-### Workload (Required)
-* Create a json Workload definition file.  If you pulled the example code, the command below will generate an appropriate file from your environment variables:
+
+### Workload
+* Create a json workload metadata file.  For this example, you will use a pre-made json file, and use envsubst to plug in your specific environment variable values:
 ```
 envsubst < ~/examples/edge/wiotp/cpu2wiotp/horizon/cpu2wiotp-template.json > ~/wl_def.json
 ```
-* Publish your Workload (using your manually edited, or generated, definition file):
+* Sign and publish your workload metadata to the exchange:
 ```
 hzn exchange workload publish -k $PRIVATE_KEY_FILE -f ~/wl_def.json
 ```
-* Verify that your Workload was published:
+* See your workload metadata in the exchange:
 ```
 hzn exchange workload list | jq .
+hzn exchange workload list $WIOTP_DOMAIN-workloads-cpu2wiotp_${CPU2WIOTP_VERSION}_${ARCH2}
 ```
-Verify the signature of your Workload:
-```
-hzn exchange workload verify -k $PUBLIC_KEY_FILE $WIOTP_DOMAIN-workloads-cpu2wiotp_${CPU2WIOTP_VERSION}_${ARCH2}
-```
-## Set up the Deployment Pattern for Your Code
-The Edge system deploys Patterns of code onto WIoTP gateways. The deployment pattern used for a particular gateway is the pattern with the same name as its gateway type.  Here you will update the already existing deployment Pattern for your Gateway Type so that it includes the workload you just built.  That is, you will "insert" your Workload into the Pattern for your Gateway type.
-* Create json to add your Workload to the pattern for your Gateway type.  If you pulled the example code, the command below will generate an appropriate file from your environment variables:
+
+## Add your microservice and workload to the Deployment Pattern
+The Edge system deploys Patterns of workloads and microservices onto WIoTP edge gateways. Each gateway type has its own deployment pattern in the exchange with the same name as the gateway type. Here you will update the existing deployment Pattern for your Gateway Type so that it includes the workload and microservice you just built.
+* Create json to add your workload to the pattern for your Gateway type. For this example, you will use a pre-made json file, and use envsubst to plug in your specific environment variable values:
 ```
 envsubst < ~/examples/edge/wiotp/cpu2wiotp/horizon/pattern/insert-cpu2wiotp-template.json > ~/pi_def.json
 ```
@@ -250,7 +246,7 @@ envsubst < ~/examples/edge/wiotp/cpu2wiotp/horizon/pattern/insert-cpu2wiotp-temp
 ```
 hzn exchange pattern insertworkload -k $PRIVATE_KEY_FILE -f ~/pi_def.json $WIOTP_GW_TYPE
 ```
-* Verify that your Workload was inserted into the Pattern for your Gateway type:
+* See that your Workload was inserted into the Pattern for your Gateway type (it will be the last entry):
 ```
 hzn exchange pattern list $WIOTP_GW_TYPE | jq .
 ```
