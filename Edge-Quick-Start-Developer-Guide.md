@@ -89,7 +89,7 @@ apt update && apt install -y horizon-wiotp mosquitto-clients curl wget gettext m
 
 For the rest of the guide you will not require root privileges, so you may optionally exit now from the root privileged shell you created above
 
-* The remaining commands shown in this document expect you to have the following set of environment variables set in your Linux shell environment.  Begin by putting this content into a file, then replace the placeholder variable values below with values you recorded in the first section of the document.  Then source this file (e.g., "source myfile"):
+* The remaining commands shown in this document expect you to have the following environment variables set in your Linux shell environment.  Put these into a file, replacing the values that have "my" in them with your own values you recorded in the first section of the document.  Then source this file in your shell.
 
 ```
 # These values contain the credentials you created earlier in the Watson IoT Platform web GUI
