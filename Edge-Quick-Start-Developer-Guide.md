@@ -110,7 +110,7 @@ export DOCKER_HUB_ID=mydockerhubuser
 
 # Freely edit the variables below for software version management as you change the example code
 export CPU_VERSION=1.2.2
-export CPU2WIOTP_VERSION=1.1.8
+export CPU2WIOTP_VERSION=1.2.0
 
 # There is no need for you to edit these variables
 export HZN_DEVICE_ID="g@${WIOTP_GW_TYPE}@$WIOTP_GW_ID"
