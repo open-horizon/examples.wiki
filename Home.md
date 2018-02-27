@@ -3,16 +3,16 @@ Welcome to the open-horizon examples wiki.
 This wiki is a central resource for getting started with IBM's edge solution.  You'll find more information at the links below about Edge compute, registration on the Edge system, and custom service development.
 
 ## Getting Started
-* **What is open-horizon?**
 
-Open-horizon is an open-source project and codebase for Edge compute delivery and autonomous, no-ops deployment.  The original experimental project, [BlueHorizon](https://bluehorizon.network/) pages will provide an [introduction](https://bluehorizon.network/documentation/introduction) to the emerging Edge compute paradigm, and to the design of the system. 
-* **Examples** are given in this repository, along with a quick start guide, a detailed developer guide, a troubleshooting guide, and an FAQ: 
-  * [Example CPU load percentage Microservice](https://github.com/open-horizon/examples/tree/master/edge/services/cpu_percent)
-  * [Example Workload to send CPU data to IBM Watson IoT Platform](https://github.com/open-horizon/examples/tree/master/edge/wiotp/cpu2wiotp)
-  * [Edge Quick Start Developer Guide](Edge-Quick-Start-Developer-Guide)
-  * [Edge Developer Guide](Edge-Developer-Guide) -- NOTE: still under development
-  * [Edge Troubleshooting Guide](Troubleshooting)
-  * [Edge Frequently Asked Questions](Frequently-Asked-Questions)
+Horizon is an autonomous (zero ops) peer-to-peer (coordinated) edge compute platform that enables delivery of software to the edge in a general purpose, open, secure, multi-workload, multi-tenant fashion.
+
+* [Edge Quick Start Guide](Edge-Quick-Start-Guide) - for new WIoTP/Horizon **users** that want to use existing edge services
+* [Edge Developer Quickstart Guide](Edge-Developer-Quickstart-Guide) - for WIoTP/Horizon **developers* that want to create a new edge service and have it deployed by Horizon.
+* [Edge Frequently Asked Questions](Frequently-Asked-Questions)
+
+The above guides are based on this example code:
+* [Example CPU load percentage Microservice](https://github.com/open-horizon/examples/tree/master/edge/services/cpu_percent)
+* [Example Workload to send CPU data to IBM Watson IoT Platform](https://github.com/open-horizon/examples/tree/master/edge/wiotp/cpu2wiotp)
 
 ## Deep Learning and AI-related Resources
 * **NVIDIA Jetson TX1/2** 
@@ -31,5 +31,5 @@ IBM's edge solution was presented as part of NVIDIA's Developer webinar series, 
 
 
 ## Troubleshooting
-* [Known issues](https://github.com/open-horizon/examples/wiki/Known-Issues-With-Edge-and-IoT-Core-Components) wiki page
+* [Edge Troubleshooting Guide](Troubleshooting)
 * Support Forum: [Discourse](https://discourse.bluehorizon.network/)
