@@ -1,8 +1,8 @@
 # V1 Edge Quick Start Developer Guide
 
 ## This page will be retired soon, because it has been split into 2 separate guides:
-* [Edge-Quick-Start-Guide](Edge-Quick-Start-Guide) - for new WIoTP/Horizon **users** that want to use existing edge services
-* [Edge-Developer-Quickstart-Guide](Edge-Developer-Quickstart-Guide) - for WIoTP/Horizon **developers* that want to create a new edge service and have it deployed by Horizon.
+* [Edge Quick Start Guide](Edge-Quick-Start-Guide) - for new WIoTP/Horizon **users** that want to use existing edge services
+* [Edge Developer Quickstart Guide](Edge-Developer-Quickstart-Guide) - for WIoTP/Horizon **developers* that want to create a new edge service and have it deployed by Horizon.
 
 This Developer Guide provides a concise description of the process for developing, testing, and deploying user-developed code to the Edge environment by walking through the deployment of some example code.
 
