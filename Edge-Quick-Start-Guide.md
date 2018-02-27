@@ -214,7 +214,7 @@ grep '_cpu2wiotp\[' /var/log/syslog
 * You can also manually send a message from your edge node via the local IoT-Core edge connector (first start the mosquitto_sub command above in another shell). This simulates how a workload sends data to WIoTP via the edge connector:
 
 ```
-mosquitto_pub -h localhost -p 8883 -i "$WIOTP_CLIENT_ID" -u "use-token-auth" -P "$WIOTP_GW_TOKEN" --cafile /var/wiotp-edge/persist/dc/ca/ca.pem -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json -m '{"message": "Hello from the edge"}' --debug
+mosquitto_pub -h localhost -p 8883 -i "a:myapp" --cafile /var/wiotp-edge/persist/dc/ca/ca.pem -t iot-2/evt/status/fmt/json -m '{"message": "Hello from the edge"}' -d
 ```
 
 ## Configuring other nodes to run this deployment Pattern
