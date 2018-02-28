@@ -216,7 +216,6 @@ To use this deployment pattern on other edge nodes you don't have to repeat ever
 1. Install a debian-based Linux operating system and docker
 1. Install the Horizon packages
 1. Import your public key (so the Horizon Agent can verify everything you have signed), e.g.: `hzn key import --public-key-file="MyCompany-123456-public.pem"`
-1. Add input variables specific to this edge node to `/etc/wiotp-edge/hznEdgeCoreIoTInput.json.template`
 1. Register the edge node and to use this pattern by running `wiotp_agent_setup`
 
 ## What To Do If Things Go Wrong
