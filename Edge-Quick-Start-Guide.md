@@ -175,14 +175,9 @@ Now register your node with the Edge system and verify that it is connected prop
 ```
 hzn unregister -f
 ```
-* The CPU workload you added to the pattern needs 1 input value (your gateway token). Add that to the input file that already exists for the WIoTP core-IoT service:
-```
-sudo cp /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template.orig
-envsubst < ~/examples/edge/wiotp/cpu2wiotp/horizon/pattern/hznEdgeCoreIoTInput.json.template > /etc/wiotp-edge/hznEdgeCoreIoTInput.json.template
-```
 * Register the node and start the Watson IoT Platform core-IoT service and the CPU workload:
 ```
-wiotp_agent_setup --org $HZN_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken "$WIOTP_GW_TOKEN" -cn 'edge-connector' --cloudDisableCertCheck true
+wiotp_agent_setup --org $HZN_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken "$WIOTP_GW_TOKEN" -cn 'edge-connector'
 ```
 After a short while, usually within just a minute or two (but rarely it could take up to 10 minutes) the Horizon Agreement Bots (AgBots) in the IBM Cloud will discover your Edge Node and establish an agreement with it to run all of the containers referenced in the deployment pattern.
 * Verify that 2 agreements are made, one for `edge-core-iot-workload` and one for `cpu2wiotp`.  The output should indicate an `agreement_finalized_time`, and eventually an `agreement_execution_start_time` should also be populated.
