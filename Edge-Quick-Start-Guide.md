@@ -101,7 +101,8 @@ export ARCH2=amd64   # or arm for Raspberry Pi, or arm64 for TX2
 
 # There is no need for you to edit these variables
 export HZN_DEVICE_ID="g@${WIOTP_GW_TYPE}@$WIOTP_GW_ID"
-export WIOTP_CLIENT_ID="g:$HZN_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID"
+export WIOTP_CLIENT_ID_APP="a:$HZN_ORG_ID:$WIOTP_GW_TYPE$WIOTP_GW_ID"
+export WIOTP_CLIENT_ID_GW="g:$HZN_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID"
 export HZN_EXCHANGE_USER_AUTH="$WIOTP_API_KEY:$WIOTP_API_TOKEN"
 export HZN_EXCHANGE_API_AUTH="$WIOTP_API_KEY:$WIOTP_API_TOKEN"
 ```
@@ -115,11 +116,11 @@ hzn wiotp device list $WIOTP_GW_TYPE $WIOTP_GW_ID | jq .
 Use the mosquitto-clients package to verify your credentials by opening two Linux shells and subscribing to the IBM Watson IoT Platform MQTT message broker in one shell, and publishing a message to that broker in the other (which you should see in the subscribed shell).
 * In the first shell, subscribe:
 ```
-mosquitto_sub -v -h $HZN_ORG_ID.messaging.$WIOTP_DOMAIN -p 8883 -i "a:$HZN_ORG_ID:myappid" -u "$WIOTP_API_KEY" -P "$WIOTP_API_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json
+mosquitto_sub -v -h $HZN_ORG_ID.messaging.$WIOTP_DOMAIN -p 8883 -i "$WIOTP_CLIENT_ID_APP" -u "$WIOTP_API_KEY" -P "$WIOTP_API_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json
 ```
 * In the other shell, publish
 ```
-mosquitto_pub -h $HZN_ORG_ID.messaging.$WIOTP_DOMAIN -p 8883 -i "$WIOTP_CLIENT_ID" -u "use-token-auth" -P "$WIOTP_GW_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json -m '{"message": "Hello, world."}'
+mosquitto_pub -h $HZN_ORG_ID.messaging.$WIOTP_DOMAIN -p 8883 -i "$WIOTP_CLIENT_ID_GW" -u "use-token-auth" -P "$WIOTP_GW_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json -m '{"message": "Hello, world."}'
 ```
 * You should see the "Hello, world." message appear in the output of the first shell
 
@@ -183,10 +184,6 @@ envsubst < ~/examples/edge/wiotp/cpu2wiotp/horizon/pattern/hznEdgeCoreIoTInput.j
 ```
 wiotp_agent_setup --org $HZN_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken "$WIOTP_GW_TOKEN" -cn 'edge-connector' --cloudDisableCertCheck true
 ```
-* Give your gateway access to publish MQTT messages to the local MQTT broker and to the WIoTP cloud:
-```
-wiotp_gwrlac_grp_add_device $HZN_ORG_ID "$WIOTP_API_KEY" "$WIOTP_API_TOKEN" $WIOTP_GW_TYPE $WIOTP_GW_ID $WIOTP_GW_TYPE $WIOTP_GW_ID
-```
 After a short while, usually within just a minute or two (but rarely it could take up to 10 minutes) the Horizon Agreement Bots (AgBots) in the IBM Cloud will discover your Edge Node and establish an agreement with it to run all of the containers referenced in the deployment pattern.
 * Verify that 2 agreements are made, one for `edge-core-iot-workload` and one for `cpu2wiotp`.  The output should indicate an `agreement_finalized_time`, and eventually an `agreement_execution_start_time` should also be populated.
 ```
@@ -204,7 +201,7 @@ docker ps
   * Return to the Watson IoT Platform web pages: select Devices in the left panel, select your Gateway instance (it should have a blue dot next to it meaning it is "connected"), and click on the Recent Events. The default publish interval for the CPU example is 30 seconds, so you may have to wait that long before seeing the first message.
   * Or, use the mosquitto_sub command previously shown in this guide:
 ```
-mosquitto_sub -v -h $HZN_ORG_ID.messaging.$WIOTP_DOMAIN -p 8883 -i "a:$HZN_ORG_ID:myappid" -u "$WIOTP_API_KEY" -P "$WIOTP_API_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json
+mosquitto_sub -v -h $HZN_ORG_ID.messaging.$WIOTP_DOMAIN -p 8883 -i "$WIOTP_CLIENT_ID_APP" -u "$WIOTP_API_KEY" -P "$WIOTP_API_TOKEN" --capath /etc/ssl/certs -t iot-2/type/$WIOTP_GW_TYPE/id/$WIOTP_GW_ID/evt/status/fmt/json
 ```
 * If you don't see MQTT messages coming from your edge node, look at the cpu2wiotp log messages for errors:
 ```
@@ -226,7 +223,6 @@ To use this deployment pattern on other edge nodes you don't have to repeat ever
 1. Import your public key (so the Horizon Agent can verify everything you have signed), e.g.: `hzn key import --public-key-file="MyCompany-123456-public.pem"`
 1. Add input variables specific to this edge node to `/etc/wiotp-edge/hznEdgeCoreIoTInput.json.template`
 1. Register the edge node and to use this pattern by running `wiotp_agent_setup`
-1. And, for now (but this step will soon be unnecessary) give your gateway access to communicate with the local MQTT broker, using `wiotp_gwrlac_grp_add_device`.
 
 ## What To Do If Things Go Wrong
 Take a look at the [Edge Troubleshooting Guide](https://github.com/open-horizon/examples/wiki/Troubleshooting).
