@@ -135,7 +135,7 @@ git clone https://github.com/open-horizon/examples.git
 ```
 * Temporarily set the Horizon Exchange URL
 ```bash
-export HZN_EXCHANGE_URL="https://$WIOTP_ORG_ID.$WIOTP_DOMAIN/api/v0002/edgenode/"
+export HZN_EXCHANGE_URL="https://$HZN_ORG_ID.$WIOTP_DOMAIN/api/v0002/edgenode/"
 ```
 * Add the "cpu" microservice to your WIoTP organization and see that it was added:
 ```bash
