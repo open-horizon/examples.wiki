@@ -80,6 +80,7 @@ Later in this guide, you will see how to create something more complex.
 To accelerate development, use these prebuilt files:
 ```bash
 cp ~/examples/edge/devguide/cpu/* .
+cp ~/examples/edge/services/cpu_percent/*.sh .
 ```
 
 The Makefile is setup to build the container, start it and run a simple test to ensure that it works.
@@ -271,6 +272,7 @@ Later in this guide, you will see how to create something more complex.
 To accelerate development, use these prebuilt files:
 ```bash
 cp ~/examples/edge/devguide/cpu2wiotp/* .
+cp ~/examples/edge/wiotp/cpu2wiotp/workload.sh .
 ```
 
 The Makefile is setup to build the container, start it and run a simple test to ensure that it works.
@@ -278,9 +280,12 @@ The Makefile is setup to build the container, start it and run a simple test to 
 ```
 make
 ```
-1. Verify that the container was built and started successfully by looking at the docker logs output at the bottom of the console:
+1. Verify that the container was built and started successfully by looking at the docker logs output at the bottom of the console.
+It will look something like this:
 ```
-avg: {"cpu":1.20000000000000000000}
+Starting infinite loop to read from microservice then publish...
+ Interval 1 cpu: 53
+ Interval 2 cpu: 54
 ```
 1. Stop the running container:
 ```
@@ -529,30 +534,9 @@ Let's review what has been accomplished so far:
 In the [Quick Start Guide](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Developer-Guide), you created a Watson IoT Platform instance.
 The last part of this guide shows you how to publish the CPU usage average to your Watson IoT Platform.
 
-If you followed the [Quick Start Guide](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Developer-Guide), AND you are working on the same machine, then you can skip some steps and proceed to "Configure HTTPS authentication".
+This section assumes you have completed the quickstart guide on this machine.
 
-* Get root shell:
-```bash
-sudo -s
-```
-* Install the WIoTP agent and configure it.
-```bash
-apt update && apt install -y horizon-wiotp
-```
-* Generate a WIoTP Edge config file:
-```bash
-cp /etc/wiotp-edge/edge.conf.template /etc/wiotp-edge/edge.conf
-sed -i.bak "/EC.CloudDisableCertCheck.*/c\EC.CloudDisableCertCheck true" /etc/wiotp-edge/edge.conf
-rm /etc/wiotp-edge/edge.conf.bak
-```
-* Create an X509 certificate that allows the workload to publish messages to the local WIoTP MQTT Broker (part of the core WIoTP microservice):
-```
-wiotp_create_certificate -p $WIOTP_GW_TOKEN -cn 'edge-connector'
-```
-* Exit your root shell:
-```bash
-exit
-```
+Modify your project as follows:
 * Configure HTTPS authentication in the global section of the `userinputs.json` file (so that the WIoTP containers can be fetched and loaded):
 ```
     {
@@ -570,16 +554,14 @@ exit
 ```
 * Add the Wation IoT Platform core IoT microservice as a dependency of your workload project.
 ```
-hzn dev dependency fetch -s https://internetofthings.ibmcloud.com/wiotp-edge/microservices/edge-core-iot-microservice --ver 1.0.11 -o IBM -a amd64 -k /etc/horizon/trust/publicWIoTPEdgeComponentsKey.pem
+hzn dev dependency fetch -s https://internetofthings.ibmcloud.com/wiotp-edge/microservices/edge-core-iot-microservice --ver 2.3.1 -o IBM -a amd64 -k /etc/horizon/trust/publicWIoTPEdgeComponentsKey.pem
 ```
 * The command above added a section to the `userinputs.json` file under `microservices` for the edge-core-iot-microservice.
 Fill in the variable values like this (substitute for the env vars):
 ```
     "variables": {
-        "WIOTP_CLIENT_ID": "g:$HZN_ORG_ID:$WIOTP_GW_TYPE:$WIOTP_GW_ID",
         "WIOTP_DEVICE_AUTH_TOKEN": "$WIOTP_GW_TOKEN",
-        "WIOTP_DOMAIN": "$HZN_ORG_ID.messaging.internetofthings.ibmcloud.com",
-        "WIOTP_LOCAL_BROKER_PORT": "2883"
+        "WIOTP_DOMAIN": "$HZN_ORG_ID.messaging.internetofthings.ibmcloud.com"
     }
 ```
 * Update `userinputs.json` under the `workload` section to enable the workload to publish the CPU average (turn on PUBLISH and set the auth token, doing env var substitution):
@@ -588,17 +570,7 @@ Fill in the variable values like this (substitute for the env vars):
         "PUBLISH": true,
         "SAMPLE_INTERVAL": 2,
         "SAMPLE_SIZE": 5,
-        "VERBOSE": "1",
-        "WIOTP_DEVICE_AUTH_TOKEN": "$WIOTP_GW_TOKEN"
-    }
-```
-* Update `workload.definition.json` with a new user input variable that enables messages to be published:
-```
-    {
-        "name": "WIOTP_DEVICE_AUTH_TOKEN",
-        "label": "auth token to publish messages",
-        "type": "string",
-        "defaultValue": ""
+        "VERBOSE": "1"
     }
 ```
 * Update `workload.definition.json` with new deployment environment variables:
@@ -627,24 +599,31 @@ I've noticed that sometimes the first publish fails, ignore this message and all
 Connection Refused: not authorised.
 ```
 
-
 * Stop the workload:
 ```bash
 hzn dev workload stop
 ```
-* Deploy the workload
-```bash
-hzn dev workload deploy
-```
-* Configure a node to run the workload using the userinput.json file.
 
-## Expand to the project to multiple hardware architectures
+## Expand the project to multiple hardware architectures
 
-The project metadata is hard wired to your WIoTP configuration and to the hardware architecture of our development machine.
+The project metadata is hard wired to your WIoTP configuration (organization) and to the hardware architecture of your development machine.
+This information is burned into the Horizon metadata files.
 The final step in this guide is to enchance the project to make the metadata more reusable across different users and different hardware architectures.
 Accomplishing this is simple, if you simply capture this variability in environment variables and parameterize the metadata files with those environment variables.
-Using a tool like `envsubst` is ideal for this task.
-Simply condition the parameterized metadata files using `envsubst` before invoking the `hzn dev` commands.
-Add a few new recipes to your `Makefile` and you can automate the entire process.
+Using a tool like `envsubst` is ideal for creating concrete horizon metadata based on parameterized metadata files.
+Then add a few new recipes to your `Makefile` and you can automate the entire process of creating the metadata files needed by horizon.
 See the [Horizon examples project](https://github.com/open-horizon/examples) for an example of how to do this.
-**Work in the examples project is still needed to achieve this.**
+
+Both the cpu_percent and the cpu2wiotp sub projects are setup in this way.
+Notice how the Makefile in each sub project creates the `horizon_build` directory and puts the conditioned metadata in there.
+This enables the use of `hzn dev microservice start` and `hzn dev worklaod start` to work correctly for these projects.
+This is the recommended approach when the project needs to be used by developers in more than 1 organization, or working with containers on more than 1 hardware architecture, etc.
+
+Earlier in this guide you cloned the examples project.
+You can see this approach in action by:
+```
+cd ~/examples/edge/wiotp/cpu2wiotp
+make hznstart
+```
+
+The workload and all the dependent microservice containers have been started and are sending data to your WIoTP.

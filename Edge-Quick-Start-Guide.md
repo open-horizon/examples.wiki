@@ -135,17 +135,17 @@ git clone https://github.com/open-horizon/examples.git
 ```
 * Temporarily set the Horizon Exchange URL
 ```bash
-export HZN_EXCHANGE_URL="https://$WIOTP_ORG_ID.$WIOTP_DOMAIN/api/v0002/edgenode/"
+export HZN_EXCHANGE_URL="https://$HZN_ORG_ID.$WIOTP_DOMAIN/api/v0002/edgenode/"
 ```
 * Add the "cpu" microservice to your WIoTP organization and see that it was added:
 ```bash
-hzn exchange microservice publish -f ~/examples/edge/services/cpu_percent/horizon/pre-signed/cpu-template-$ARCH2.json
+hzn exchange microservice publish -f ~/examples/edge/services/cpu_percent/pre-signed/cpu-template-$ARCH2.json
 hzn exchange microservice list | jq .
 ```
 
 * Configure the CPU usage workload definition file using your environment variables, add it to your WIoTP organization, and see that it was added:
 ```bash
-envsubst < ~/examples/edge/wiotp/cpu2wiotp/horizon/pre-signed/cpu2wiotp-template-$ARCH2.json > ~/cpu2wiotp-definition.json
+envsubst < ~/examples/edge/wiotp/cpu2wiotp/pre-signed/cpu2wiotp-template-$ARCH2.json > ~/cpu2wiotp-definition.json
 hzn exchange workload publish -f ~/cpu2wiotp-definition.json
 hzn exchange workload list | jq .
 ```
@@ -156,7 +156,7 @@ The Edge system deploys Patterns of code onto WIoTP Edge Node gateways. The depl
 
 * Configure the CPU usage pattern json file using your environment variables and add it to your pattern:
 ```bash
-envsubst < ~/examples/edge/wiotp/cpu2wiotp/horizon/pattern/pre-signed/insert-cpu2wiotp-template.json > ~/insert-cpu2wiotp.json
+envsubst < ~/examples/edge/wiotp/cpu2wiotp/pattern/pre-signed/insert-cpu2wiotp-template.json > ~/insert-cpu2wiotp.json
 hzn exchange pattern insertworkload -f ~/insert-cpu2wiotp.json $WIOTP_GW_TYPE
 ```
 * Verify that the CPU usage Workload was inserted into the Pattern for your Gateway Type:
@@ -177,7 +177,7 @@ hzn unregister -f
 ```
 * Register the node and start the Watson IoT Platform core-IoT service and the CPU workload:
 ```
-wiotp_agent_setup --org $HZN_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken "$WIOTP_GW_TOKEN" -cn 'edge-connector'
+sudo wiotp_agent_setup --org $HZN_ORG_ID --deviceType $WIOTP_GW_TYPE --deviceId $WIOTP_GW_ID --deviceToken "$WIOTP_GW_TOKEN" -cn 'edge-connector'
 ```
 After a short while, usually within just a minute or two (but rarely it could take up to 10 minutes) the Horizon Agreement Bots (AgBots) in the IBM Cloud will discover your Edge Node and establish an agreement with it to run all of the containers referenced in the deployment pattern.
 * Verify that 2 agreements are made, one for `edge-core-iot-workload` and one for `cpu2wiotp`.  The output should indicate an `agreement_finalized_time`, and eventually an `agreement_execution_start_time` should also be populated.
