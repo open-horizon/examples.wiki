@@ -62,6 +62,10 @@ Let's get started...
 ```
 sudo -s
 ```
+* Install some utilities:
+```
+apt update && apt install -y curl wget gettext
+```
 * Ensure that you have the current docker version installed (since many distros are set up to run much older docker versions):
 ```
 curl -fsSL get.docker.com | sh
@@ -76,9 +80,9 @@ deb [arch=$(dpkg --print-architecture)] http://pkg.bluehorizon.network/linux/ubu
 deb-src [arch=$(dpkg --print-architecture)] http://pkg.bluehorizon.network/linux/ubuntu xenial-$aptrepo main
 EOF
 ```
-* Install the horizon packages and some utilities:
+* Install the horizon packages and MQTT client:
 ```
-apt update && apt install -y horizon-wiotp mosquitto-clients curl wget gettext make
+apt update && apt install -y horizon-wiotp mosquitto-clients
 ```
 * Make sure the horizon package version shown at the bottom of the above step is "2.15.2" or later
 
