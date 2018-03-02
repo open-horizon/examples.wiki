@@ -29,7 +29,6 @@ Along the way, you will be exposed to many concepts and capabilities that are do
 ## Before you begin
 
 1. You should run through the [Quick Start Guide](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Developer-Guide) before attempting this process because the "Quick Start Guide" will introduce you to some of the fundamental aspects of the Edge with Watson IoT Platform, and later steps in this guide will build on what you configured.
-
 1. If you have already followed the [Quick Start Guide](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Developer-Guide) you can skip this step.
 Otherwise, configure the apt manager by adding the bluehorizon repo to /etc/apt/sources.list.d:
 ```bash
