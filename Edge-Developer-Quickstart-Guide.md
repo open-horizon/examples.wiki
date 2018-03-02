@@ -41,7 +41,7 @@ deb [arch=$(dpkg --print-architecture)] http://pkg.bluehorizon.network/linux/ubu
 deb-src [arch=$(dpkg --print-architecture)] http://pkg.bluehorizon.network/linux/ubuntu xenial-$aptrepo main
 EOF
 ```
-1. Install the tools you will need. Make sure the Horizon CLI is version 2.x.y:
+1. Install the tools you will need. Make sure the Horizon CLI is version 2.16.1:
 ```bash
 sudo apt update && sudo apt install -y horizon-cli mosquitto-clients make git jq curl wget
 ```
