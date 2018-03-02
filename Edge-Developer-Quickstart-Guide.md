@@ -45,13 +45,11 @@ EOF
 ```bash
 sudo apt update && sudo apt install -y horizon-cli mosquitto-clients make git jq curl wget
 ```
-
 1. You will also need to ensure that you set the same environment variables that you set in the [Quick Start Guide](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Developer-Guide).
 In addition, set the following environment variable for use in this guide:
 ```
 export HZN_EXCHANGE_URL="https://$HZN_ORG_ID.internetofthings.ibmcloud.com/api/v0002/edgenode/"
 ```
-
 1. To expedite the development process, some of the files you need are available in the open source openhorizon examples project:
 ```bash
 cd ~
