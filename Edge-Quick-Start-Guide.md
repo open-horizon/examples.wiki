@@ -167,7 +167,7 @@ hzn exchange pattern insertworkload -f ~/insert-cpu2wiotp.json $WIOTP_GW_TYPE
 ```bash
 hzn exchange pattern list $WIOTP_GW_TYPE | jq .
 ```
-* Unset the Horizon Exchange URL
+* Unset the HZN_EXCHANGE_URL environment variable (because after registration in the next section `hzn` can get the value from the Horizon agent):
 ```bash
 unset HZN_EXCHANGE_URL
 ```
