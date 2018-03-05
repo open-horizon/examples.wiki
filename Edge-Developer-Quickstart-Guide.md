@@ -3,18 +3,15 @@
 This Developer Quickstart Guide provides a simplified description of the process for developing, testing and deploying user-developed code in the Edge environment.
 The [Edge Developer Guide](https://github.com/open-horizon/examples/wiki/Edge-Developer-Guide) is a more detailed description of the Edge environment and the concerns that an Edge developer has to be aware of.
 
-Please note there is a concise [Quick Start Guide](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Developer-Guide) available, that can be used to get a workload up and running very quickly without having to develop any code.
+Note there is a concise [Quick Start Guide](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Guide) available, that shows how to get an existing workload up and running on your edge nodes very quickly without having to develop any code. **That [Quick Start Guide](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Guide) is also a prerequisite for this guide.**
 
 Additional information is available, and questions may be asked, in our forum, at:
 * [https://discourse.bluehorizon.network/](https://discourse.bluehorizon.network/)
 
-The Edge is based upon the open source Horizon project:
-* [https://github.com/open-horizon](https://github.com/open-horizon)
+The Edge is based upon the open source Horizon project [https://github.com/open-horizon](https://github.com/open-horizon). There are therefore several references to Horizon, and the "hzn" Linux shell command in this document.
 
-There are therefore several references to Horizon, and the "hzn" Linux shell command in this document.
-
-Edge simplifies and secures the global deployment and maintenance of software on IoT edge machines.
-This document will guide you through the process of building, testing, and deploying IoT edge software, using Watson IoT to securely deploy and then fully manage the software on your IoT edge machines all over the world.
+Edge simplifies and secures the global deployment and maintenance of software on IoT edge nodes.
+This document will guide you through the process of building, testing, and deploying IoT edge software, using Watson IoT to securely deploy and then fully manage the software on your IoT edge nodes all over the world.
 IoT software maintenance in Edge with Watson IoT becomes fully automatic (zero-touch for your edge nodes), highly secure and easy to centrally control.
 
 ## Overview
@@ -28,30 +25,16 @@ Along the way, you will be exposed to many concepts and capabilities that are do
 
 ## Before you begin
 
-1. You should run through the [Quick Start Guide](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Developer-Guide) before attempting this process because the "Quick Start Guide" will introduce you to some of the fundamental aspects of the Edge with Watson IoT Platform, and later steps in this guide will build on what you configured.
+To familiarize yourself with WIoTP Edge, we suggest you go through the entire [Quick Start Guide](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Guide). But even if you do not go through that entire guide, **you must at least do the first sections of it, up to and including [Verify Your Gateway Credentials and Access](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Guide#verify-your-gateway-credentials-and-access)**, on the same edge node that you are using for this guide. That will have you accomplish the following necessary steps:
 
-1. If you have already followed the [Quick Start Guide](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Developer-Guide) you can skip this step.
-Otherwise, configure the apt manager by adding the bluehorizon repo to /etc/apt/sources.list.d:
+- Create your WIoTP organization, gateway type and id, and API key.
+- Install docker, horizon, and some utilities.
+- Set environment variables needed in the rest of this guide.
+- Verify your edge node's access to the WIoTP cloud services.
+
+Now set this environment variable and get access to the examples repo:
 ```bash
-wget -qO - http://pkg.bluehorizon.network/bluehorizon.network-public.key | apt-key add -
-aptrepo=updates
-# aptrepo=testing    # or use this for the latest, development version
-cat <<EOF > /etc/apt/sources.list.d/bluehorizon.list
-deb [arch=$(dpkg --print-architecture)] http://pkg.bluehorizon.network/linux/ubuntu xenial-$aptrepo main
-deb-src [arch=$(dpkg --print-architecture)] http://pkg.bluehorizon.network/linux/ubuntu xenial-$aptrepo main
-EOF
-```
-1. Install the tools you will need. Make sure the Horizon CLI is version 2.16.1:
-```bash
-sudo apt update && sudo apt install -y horizon-cli mosquitto-clients make git jq curl wget
-```
-1. You will also need to ensure that you set the same environment variables that you set in the [Quick Start Guide](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Developer-Guide).
-In addition, set the following environment variable for use in this guide:
-```
 export HZN_EXCHANGE_URL="https://$HZN_ORG_ID.internetofthings.ibmcloud.com/api/v0002/edgenode/"
-```
-1. To expedite the development process, some of the files you need are available in the open source openhorizon examples project:
-```bash
 cd ~
 https://github.com/open-horizon/examples.git
 ```
@@ -527,12 +510,7 @@ Let's review what has been accomplished so far:
 
 ## Publish Data to Watson IoT Platform
 
-**THIS SECTION OF THE GUIDE IS UNDER CONSTRUCTION. PLEASE DO NOT PROCEED FURTHER UNLESS YOU ARE SURE YOU KNOW WHAT YOU ARE DOING**
-
-In the [Quick Start Guide](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Developer-Guide), you created a Watson IoT Platform instance.
 The last part of this guide shows you how to publish the CPU usage average to your Watson IoT Platform.
-
-This section assumes you have completed the quickstart guide on this machine.
 
 Modify your project as follows:
 * Configure HTTPS authentication in the global section of the `userinputs.json` file (so that the WIoTP containers can be fetched and loaded):
