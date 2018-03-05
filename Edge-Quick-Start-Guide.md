@@ -17,7 +17,7 @@ Let's get started...
   * click `Create resource`
   * on the left, under the `Platform` category, click `Internet of Things`
   * click `Internet of Things Platform`
-  * for now you must select `US South` as the region
+  * **for now you must select `US South` as the region**
   * click Create
 * Start your Internet of Things Platform instance:
   * click `Launch` to start the instance
