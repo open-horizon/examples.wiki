@@ -513,7 +513,7 @@ Let's review what has been accomplished so far:
 The last part of this guide shows you how to publish the CPU usage average to your Watson IoT Platform.
 
 Modify your project as follows:
-* Configure HTTPS authentication in the global section of the `userinputs.json` file (so that the WIoTP containers can be fetched and loaded):
+* Configure HTTPS authentication in the global section of the `userinput.json` file (so that the WIoTP containers can be fetched and loaded):
 ```
     {
         "type": "HTTPSBasicAuthAttributes",
@@ -532,7 +532,7 @@ Modify your project as follows:
 ```
 hzn dev dependency fetch -s https://internetofthings.ibmcloud.com/wiotp-edge/microservices/edge-core-iot-microservice --ver 2.3.1 -o IBM -a amd64 -k /etc/horizon/trust/publicWIoTPEdgeComponentsKey.pem
 ```
-* The command above added a section to the `userinputs.json` file under `microservices` for the edge-core-iot-microservice.
+* The command above added a section to the `userinput.json` file under `microservices` for the edge-core-iot-microservice.
 Fill in the variable values like this (substitute for the env vars):
 ```
     "variables": {
@@ -540,7 +540,7 @@ Fill in the variable values like this (substitute for the env vars):
         "WIOTP_DOMAIN": "$HZN_ORG_ID.messaging.internetofthings.ibmcloud.com"
     }
 ```
-* Update `userinputs.json` under the `workload` section to enable the workload to publish the CPU average (turn on PUBLISH and set the auth token, doing env var substitution):
+* Update `userinput.json` under the `workload` section to enable the workload to publish the CPU average (turn on PUBLISH and set the auth token, doing env var substitution):
 ```
     "variables": {
         "PUBLISH": true,
