@@ -592,7 +592,7 @@ The first step is to create a key pair that will be used to sign the deployment 
 ```bash
 hzn key create <x509-org> <x509-cn>
 ```
-where `x507-org` is a company name or organization's name that is suitable to be used as an x509 certificate organization name, and `x509-cn` is an x509 certificate common name (preferably an email address issued by the `x509-org` organization.
+where `x509-org` is a company name or organization's name that is suitable to be used as an x509 certificate organization name, and `x509-cn` is an x509 certificate common name (preferably an email address issued by the `x509-org` organization.
 
 This command will generate a public key and a private key.
 The private key will be used to sign the microservice and workload, the public is needed by any Edge node that wants to run the microservice and workload.
