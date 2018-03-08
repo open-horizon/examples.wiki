@@ -20,6 +20,18 @@ The above guides are based on this example code:
   * [face-classification-tx2](https://github.com/open-horizon/cogwerx-face-classification-tx2): a Tensorflow / Keras based CNN model, from [oarriaga's open source codebase](https://github.com/oarriaga/face_classification), packaged in Docker for TX2
   * [self-jetsontx2](https://github.com/open-horizon/self-jetsontx2): IBM Watson-Intu's open-source AI Middleware project, ["Self"](https://github.com/watson-intu/self). A Cognitive Middleware solution for tying together edge and cloud-based services.  Read up on Intu and Embodiment [here](https://ibm.box.com/v/IBMWatson-Intu-Self-Embodiment).
 
+## Microservices & Workloads by Architecture
+_Workloads_ typically process data and/or stream data to off-device endpoints such as IBM Watson IoT Platform.  
+_Workloads_ leverage microservices at the edge, and are defined to run in Docker container groups.  
+_Microservices_ provide access to hardware (cpu, network, camera, microphone) and raw data on the device.  
+_Patterns_ define deployment of Workloads and Microservices for one or more architectures.  
+
+| Microservice Name | Workload Name     |  ARMHF (RPi2/3) |  ARM64 / AARCH64 ([TX2](https://www.nvidia.com/en-us/autonomous-machines/embedded-systems-dev-kits-modules/), [C2](http://www.hardkernel.com/main/products/prdt_info.php?g_code=G145457216438))  |  AMD64 (x86_64)  |                                           |
+|--------------|-------------------|:---------:|:-------:|:-------:|-------------------------------------------|
+| CPU Percent  | CPU2WIoTP         |    X      |    X    |    X    | CPU Load Stats, streamed to WIoTP         |
+| Network      | Netspeed2WIoTP    |    X      |    X    |    X    | Network ping/speed test stats, to WIoTP   |
+| Pi3-Streamer | PI3Streamer2WIoTP |(Pi3 Only) |         |         | MJPG Pi3 Camera LAN stream                |
+
 
 ## Events
 **[NVIDIA-IBM Edge Webinar](Events)**
