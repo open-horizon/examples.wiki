@@ -25,7 +25,7 @@ Along the way, you will be exposed to many concepts and capabilities that are do
 
 ## Before you begin
 
-To familiarize yourself with WIoTP Edge, we suggest you go through the entire [Quick Start Guide](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Guide). But even if you do not go through that entire guide, **you must at least do the first sections of it, up to and including [Verify Your Gateway Credentials and Access](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Guide#verify-your-gateway-credentials-and-access)**, on the same edge node that you are using for this guide. That will have you accomplish the following necessary steps:
+To familiarize yourself with WIoTP Edge, we suggest you go through the entire [Quick Start Guide](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Guide). But even if you do not go through that entire guide, **you must at least do the first sections of it, up to and including [Verify Your Gateway Credentials and Access](https://github.com/open-horizon/examples/wiki/Edge-Quick-Start-Guide#verify-your-gateway-credentials-and-access)**, on the same edge node that you are using for this guide. (For now use the commented out line `aptrepo=testing` in the apt repo section.) That will have you accomplish the following necessary steps:
 
 - Create your WIoTP organization, gateway type and id, and API key.
 - Install docker, horizon, and some utilities.
