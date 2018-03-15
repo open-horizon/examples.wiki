@@ -30,7 +30,9 @@ _Patterns_ define deployment of Workloads and Microservices for one or more arch
 |--------------|-------------------|:---------:|:-------:|:-------:|-------------------------------------------|
 | CPU Percent  | CPU2WIoTP         |    X      |    X    |    X    | CPU Load Stats, streamed to WIoTP         |
 | Network      | Netspeed2WIoTP    |    X      |    X    |    X    | Network ping/speed test stats, to WIoTP   |
+|Weatherstation| PWS2WIoTP         |    X      |         |    X    | Personal Weather Station data stream to Weather Underground and WIoTP                |
 | Pi3-Streamer | PI3Streamer2WIoTP |(Pi3 Only) |         |         | MJPG Pi3 Camera LAN stream                |
+
 
 
 ## Events
