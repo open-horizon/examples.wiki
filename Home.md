@@ -40,9 +40,9 @@ _Patterns_ define deployment of Workloads and Microservices for one or more arch
 
 IBM's edge solution was presented as part of NVIDIA's Developer webinar series, demonstrating how to develop and run Edge compute services, including Deep Learning workloads.  
 
-[Replay Link](https://devtalk.nvidia.com/default/topic/1028658/announcements/-nvidia-webinar-mdash-develop-and-deploy-deep-learning-services-at-the-edge-with-ibm/)
+  * [Replay Link](https://devtalk.nvidia.com/default/topic/1028658/announcements/-nvidia-webinar-mdash-develop-and-deploy-deep-learning-services-at-the-edge-with-ibm/)
 
 
 ## Troubleshooting
-* [Edge Troubleshooting Guide](https://github.com/open-horizon/examples/blob/master/edge/doc/Troubleshooting.md)
-* Support Forum: [Discourse](https://discourse.bluehorizon.network/)
+ * [Edge Troubleshooting Guide](https://github.com/open-horizon/examples/blob/master/edge/doc/Troubleshooting.md)
+ * Support Forum: [Discourse](https://discourse.bluehorizon.network/)
