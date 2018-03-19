@@ -39,9 +39,8 @@ _Patterns_ define deployment of Workloads and Microservices for one or more arch
 **[NVIDIA-IBM Edge Webinar](Events)**
 
 IBM's edge solution was presented as part of NVIDIA's Developer webinar series, demonstrating how to develop and run Edge compute services, including Deep Learning workloads.  
-* Jan 24, 2018
-* 11:00am US Pacific time
-[Registration Link](http://info.nvidia.com/develop-and-deploy-deep-learning-services-at-the-edge-with-ibm-reg-page.html)
+
+[Replay Link](https://devtalk.nvidia.com/default/topic/1028658/announcements/-nvidia-webinar-mdash-develop-and-deploy-deep-learning-services-at-the-edge-with-ibm/)
 
 
 ## Troubleshooting
