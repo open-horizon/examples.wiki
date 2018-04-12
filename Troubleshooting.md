@@ -1,1 +1,0 @@
-# This pages has been moved to https://github.com/open-horizon/examples/blob/master/edge/doc/Troubleshooting.md
