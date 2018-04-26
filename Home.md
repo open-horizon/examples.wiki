@@ -7,7 +7,7 @@ This wiki is a central resource for getting started with IBM's edge solution.  Y
 Horizon is an autonomous (zero ops) peer-to-peer (coordinated) edge compute platform that enables delivery of software to the edge in a general purpose, open, secure, multi-workload, multi-tenant fashion.
 
 * [Edge Quick Start Guide](https://github.com/open-horizon/examples/blob/master/edge/doc/Edge-Quick-Start-Guide.md) - for new WIoTP/Horizon **users** that want to use existing edge services
-* [Edge Developer Quickstart Guide](https://github.com/open-horizon/examples/blob/master/edge/doc/Edge-Developer-Quickstart-Guide.md) - for WIoTP/Horizon **developers* that want to create a new edge service and have it deployed by Horizon.
+* [Edge Developer Quickstart Guide](https://github.com/open-horizon/examples/blob/master/edge/doc/Edge-Developer-Quickstart-Guide.md) - for WIoTP/Horizon **developers** that want to create a new edge service and have it deployed by Horizon.
 * [Edge Frequently Asked Questions](https://github.com/open-horizon/examples/blob/master/edge/doc/Frequently-Asked-Questions.md)
 
 The above guides are based on this example code:
