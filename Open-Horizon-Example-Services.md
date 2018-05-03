@@ -1,2 +1,2 @@
-* [gps](/services-gps)
+* [[gps|service gps]]
 * TBD
