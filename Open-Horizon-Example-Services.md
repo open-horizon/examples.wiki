@@ -1,2 +1,2 @@
 * [[gps|service gps]]
-* TBD
+* [[location2wiotp|service location2wiotp]]
