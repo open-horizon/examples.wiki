@@ -1,4 +1,4 @@
 # Open-Horizon Example Services
 
-* gps
+* [gps](services/gps.md)
 * TBD
