@@ -27,7 +27,7 @@ _Microservices_ provide access to hardware (cpu, network, camera, microphone) an
 _Patterns_ define deployment of Workloads and Microservices for one or more architectures.  
 
 | Microservice Name | Workload Name     |  ARMHF (RPi2/3) |  ARM64 / AARCH64 ([TX2](https://www.nvidia.com/en-us/autonomous-machines/embedded-systems-dev-kits-modules/), [C2](http://www.hardkernel.com/main/products/prdt_info.php?g_code=G145457216438))  |  AMD64 (x86_64)  |                                           |
-|--------------|-------------------|:---------:|:-------:|:-------:|-------------------------------------------|
+|:------------:|:-----------------:|:---------:|:-------:|:-------:|-------------------------------------------|
 | GPS          | GPS    |    X      |    X    |    X    | Location (GPS device, IP-derived, or manual input), streamed to WIoTP via workload  |
 | CPU Percent  | CPU2WIoTP         |    X      |    X    |    X    | CPU Load Stats, streamed to WIoTP         |
 | Network      | Netspeed2WIoTP    |    X      |    X    |    X    | Network ping/speed test stats, to WIoTP   |
