@@ -10,6 +10,7 @@ Horizon is an autonomous (zero ops) peer-to-peer (coordinated) edge compute plat
 * [Edge Developer Quickstart Guide](https://www.ibm.com/support/knowledgecenter/SSBS6K_3.2.0/supported_environments/edge_devices/developing.html) - for WIoTP/Horizon **developers** that want to create a new edge service and have it deployed by Horizon.
 * [Edge Development Concepts and Best Practices](https://www.ibm.com/support/knowledgecenter/SSBS6K_3.2.0/supported_environments/edge_devices/best_practices.html)
 * [Edge Frequently Asked Questions](https://www.ibm.com/support/knowledgecenter/SSBS6K_3.2.0/supported_environments/edge_devices/faq.html)
+* [Edge Troubleshooting Guide](https://github.com/open-horizon/examples/blob/master/edge/doc/Troubleshooting.md)
 
 The above guides are based on this example code:
 * [Example CPU load percentage Microservice](https://github.com/open-horizon/examples/tree/master/edge/services/cpu_percent)
@@ -43,8 +44,3 @@ _Patterns_ define deployment of Workloads and Microservices for one or more arch
 IBM's edge solution was presented as part of NVIDIA's Developer webinar series, demonstrating how to develop and run Edge compute services, including Deep Learning workloads.  
 
   * [Replay Link](https://devtalk.nvidia.com/default/topic/1028658/announcements/-nvidia-webinar-mdash-develop-and-deploy-deep-learning-services-at-the-edge-with-ibm/)
-
-
-## Troubleshooting
- * [Edge Troubleshooting Guide](https://github.com/open-horizon/examples/blob/master/edge/doc/Troubleshooting.md)
- * Support Forum: [Discourse](https://discourse.bluehorizon.network/)
