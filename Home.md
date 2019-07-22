@@ -10,7 +10,7 @@ Horizon is an autonomous (zero ops) peer-to-peer (coordinated) edge compute plat
 * [Edge Developer Quickstart Guide](https://www.ibm.com/support/knowledgecenter/SSBS6K_3.2.0/supported_environments/edge_devices/developing.html) - for WIoTP/Horizon **developers** that want to create a new edge service and have it deployed by Horizon.
 * [Edge Development Concepts and Best Practices](https://www.ibm.com/support/knowledgecenter/SSBS6K_3.2.0/supported_environments/edge_devices/best_practices.html)
 * [Edge Frequently Asked Questions](https://www.ibm.com/support/knowledgecenter/SSBS6K_3.2.0/supported_environments/edge_devices/faq.html)
-* [Edge Troubleshooting Guide](https://github.com/open-horizon/examples/blob/master/edge/doc/Troubleshooting.md)
+* [Edge Troubleshooting Guide](https://www.ibm.com/support/knowledgecenter/SSBS6K_3.2.0/supported_environments/edge_devices/troubleshooting.html)
 
 The above guides are based on this example code:
 * [Example CPU load percentage Microservice](https://github.com/open-horizon/examples/tree/master/edge/services/cpu_percent)
